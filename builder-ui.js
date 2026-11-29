@@ -1,0 +1,142 @@
+/* The editor and runtime are staged separately; never imply that signals run. */
+(() => {
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  const modules=byId('filters-modules'), builder=byId('filters-builder');
+  const moduleTab=byId('filters-modules-tab'), builderTab=byId('filters-builder-tab');
+  const status=byId('builder-status'), list=byId('builder-list'), count=byId('builder-count'), retry=byId('builder-retry'), create=byId('builder-create');
+  const tools=byId('builder-tools'),toolsError=byId('builder-tools-error'),code=byId('builder-code'),importButton=byId('builder-import'),presets=byId('builder-presets');
+  let requestId=0;
+  const base=window.location.hostname.includes('github.io')?'https://157.228.127.251.nip.io':'';
+  async function request(path,method='GET',body){
+    const headers={'X-Telegram-Init-Data':window.Telegram?.WebApp?.initData||''};
+    if(body!==undefined)headers['Content-Type']='application/json';
+    const response=await fetch(base+'/api/builder'+path,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
+    if(!response.ok){const error=new Error('HTTP '+response.status);error.status=response.status;throw error;}
+    return response.json();
+  }
+  function edit(record){
+    window.scannyBuilderEditor.open({strategy:record?.strategy,onSave:async strategy=>{
+      await request(record?'/strategies/'+record.id:'/strategies',record?'PUT':'POST',strategy);
+      await load();
+    }});
+  }
+  function select(showBuilder) {
+    modules.hidden=showBuilder; builder.hidden=!showBuilder;
+    moduleTab.setAttribute('aria-selected',String(!showBuilder));
+    builderTab.setAttribute('aria-selected',String(showBuilder));
+    moduleTab.tabIndex=showBuilder?-1:0; builderTab.tabIndex=showBuilder?0:-1;
+  }
+  function item(record) {
+    const card=document.createElement('article');card.className='builder-item';
+    const name=document.createElement('h4');name.textContent=record.strategy.name;card.append(name);
+    const details=document.createElement('p');
+    details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+record.strategy.trigger.timeframe;
+    card.append(details);
+    const state=document.createElement('p');state.className='builder-warning';
+    state.textContent=record.execution_available?'Сохранена':'Сохранена · исполнение пока недоступно';card.append(state);
+    const unavailable=record.availability?.unavailable;
+    if(unavailable && Object.keys(unavailable).length){
+      const note=document.createElement('p');note.className='builder-warning';
+      note.textContent='Нет данных для условий связки: '+Object.keys(unavailable).map(x=>x.toUpperCase()).join(', ')+'.';
+      card.append(note);
+    }
+    if(record.availability?.limitations?.bingx){
+      const note=document.createElement('p');note.className='builder-warning';
+      note.textContent='BingX: если нижняя граница оборота не подтверждает порог, сигнал пропускается.';card.append(note);
+    }
+    const exactOnly=Object.entries(record.availability?.limitations||{})
+      .filter(([,conditions])=>Object.values(conditions||{}).includes('same_candle_only'))
+      .map(([exchange])=>exchange.toUpperCase());
+    if(exactOnly.length){
+      const note=document.createElement('p');note.className='builder-warning';
+      note.textContent=exactOnly.join(', ')+': сигнал пропускается, если точный оборот свечи недоступен.';card.append(note);
+    }
+    const actions=document.createElement('div');actions.className='builder-item-actions';
+    const editButton=document.createElement('button');editButton.type='button';editButton.textContent='Редактировать';editButton.addEventListener('click',()=>edit(record));actions.append(editButton);card.append(actions);
+    const message=document.createElement('p');message.setAttribute('role','status');card.append(message);
+    const share=document.createElement('button');share.type='button';share.textContent='Поделиться';share.addEventListener('click',async()=>{
+      share.disabled=true;message.textContent='';
+      try{const result=await request('/strategies/'+record.id+'/share','POST');if(!/^SCAN-[0-9A-F]{16}$/.test(result.code))throw new Error('Invalid code');message.className='builder-share-code';message.textContent='Код: '+result.code;const link=document.createElement('a');link.href='https://t.me/scanny_screener_bot?start=combo_'+result.code;link.textContent='Ссылка на связку';link.target='_blank';link.rel='noopener noreferrer';message.append(document.createElement('br'),link);}
+      catch(_){message.className='builder-warning';message.textContent='Не удалось получить код. Попробуйте ещё раз.';}finally{share.disabled=false;}
+    });actions.append(share);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Удалить';remove.addEventListener('click',async()=>{
+      if(!window.confirm('Удалить связку «'+record.strategy.name+'»?'))return;
+      remove.disabled=true;message.textContent='';
+      try{await request('/strategies/'+record.id,'DELETE');await load();}
+      catch(_){message.className='builder-warning';message.textContent='Не удалось удалить связку. Попробуйте ещё раз.';}finally{remove.disabled=false;}
+    });actions.append(remove);
+    const toggleLabel=document.createElement('label');toggleLabel.className='builder-enabled';
+    const unsupported=Array.isArray(record.availability?.eligible_exchanges)&&record.availability.eligible_exchanges.length===0;
+    const disabled=()=>!record.execution_available||(!record.strategy.enabled&&unsupported);
+    const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=record.strategy.enabled;toggle.disabled=disabled();
+    toggle.addEventListener('change',async()=>{
+      const desired=toggle.checked;toggle.disabled=true;message.textContent='';
+      try{await request('/strategies/'+record.id,'PUT',{...record.strategy,enabled:desired});record.strategy.enabled=desired;}
+      catch(_){toggle.checked=!desired;message.className='builder-warning';message.textContent='Не удалось изменить состояние связки.';}
+      finally{toggle.disabled=disabled();}
+    });
+    const toggleText=document.createElement('span');toggleText.textContent='Сигналы по связке';toggleLabel.append(toggle,toggleText);card.append(toggleLabel);
+    return card;
+  }
+  function renderPresets(){
+    presets.replaceChildren();
+    const definitions=[
+      ['Ретест + RSI','retest',{kind:'rsi',timeframe:'15m',minimum:0,maximum:30}],
+      ['Пробой + объём','breakout',{kind:'rvol',timeframe:'15m',minimum:2}],
+      ['Свип + Stochastic','sweep',{kind:'stochastic',timeframe:'15m',minimum:0,maximum:15}],
+      ['Дивергенция + уровень','multi_divergence',{kind:'level_score',minimum:7}],
+    ];
+    definitions.forEach(([name,trigger,condition])=>{
+      const button=document.createElement('button');button.type='button';button.textContent=name;
+      button.addEventListener('click',async()=>{
+        button.disabled=true;toolsError.textContent='';const strategy=window.scannyBuilderEditor.createDefault();strategy.name=name;strategy.trigger.kind=trigger;
+        if(trigger==='retest'||trigger==='sweep')strategy.scope.direction='long';
+        if(trigger==='multi_divergence')strategy.trigger.divergence={indicators:[...window.scannyBuilderEditor.indicators],quorum:2};
+        strategy.conditions=[condition];
+        try{await request('/strategies','POST',strategy);await load();}catch(_){toolsError.textContent='Не удалось добавить шаблон. Попробуйте ещё раз.';}finally{button.disabled=false;}
+      });presets.append(button);
+    });
+  }
+  async function load() {
+    const id=++requestId;status.hidden=false;status.textContent='Проверяем доступ…';retry.hidden=true;create.hidden=true;tools.hidden=true;list.replaceChildren();count.textContent='';
+    try {
+      const data=await request('/strategies');
+      if(id!==requestId)return;
+      if(!Array.isArray(data.strategies))throw new Error('Invalid response');
+      count.textContent=data.strategies.length+' / 15';
+      create.hidden=data.strategies.length>=15;
+      tools.hidden=false;importButton.disabled=data.strategies.length>=15;renderPresets();
+      if(data.strategies.length>=15)presets.replaceChildren();
+      if(data.strategies.length) {
+        status.textContent=data.execution_available?'':'Исполнение связок пока недоступно.';
+        status.hidden=!!data.execution_available;
+        data.strategies.forEach(record=>list.append(item(record)));
+      } else status.textContent=data.execution_available?'Сохранённых связок пока нет.':'Сохранённых связок пока нет. Исполнение связок ещё не подключено.';
+    } catch (error) {
+      if(id!==requestId)return;
+      if(error.status===403){status.textContent='Конструктор доступен с активным тарифом Pro.';return;}
+      status.textContent='Не удалось загрузить конструктор. Попробуйте ещё раз.';retry.hidden=false;
+    }
+  }
+  moduleTab.addEventListener('click',()=>select(false));
+  builderTab.addEventListener('click',async()=>{
+    if(!builder.hidden)return;
+    if(!(await resolveUnsavedChanges('builder')))return;
+    select(true);load();
+  });
+  [moduleTab,builderTab].forEach(tab=>tab.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+    event.preventDefault();(tab===moduleTab?builderTab:moduleTab).click();
+  }));
+  retry.addEventListener('click',load);
+  create.addEventListener('click',()=>edit(null));
+  importButton.addEventListener('click',async()=>{
+    const value=code.value.trim().toUpperCase();toolsError.textContent='';
+    if(!/^SCAN-[A-F0-9]{16}$/.test(value)){toolsError.textContent='Проверьте код связки.';return;}
+    importButton.disabled=true;
+    try{await request('/import','POST',{code:value});code.value='';await load();}
+    catch(_){toolsError.textContent='Не удалось импортировать связку. Проверьте код и повторите.';importButton.disabled=false;}
+  });
+  window.scannyBuilder={showModules:()=>select(false)};
+})();

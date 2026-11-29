@@ -124,6 +124,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .status-left { display:flex; align-items:flex-start; gap:9px; min-width:0; }.status-dot { width:7px;height:7px;border-radius:50%;background:#b8a9ca;margin-top:5px; flex:none; }
   .status-left b,.status-updated b { display:block; font-size:11px; font-weight:650; }.status-left small,.status-updated span { display:block; color:#a79bb3; font-size:10px; margin-top:3px; }.status-updated { text-align:right; flex:none; }
   .home-section-title { display:flex; justify-content:space-between; align-items:end; margin:29px 1px 12px; }.home-section-title h3 { font-size:17px; letter-spacing:-.025em; font-weight:700; margin-top:4px; }.home-link { color:#d0b6ff; font-size:11px; font-weight:650; padding:8px 0; }.home-link span { color:#fd8f32; }
+  .home-pause-banner{display:flex;align-items:center;gap:10px;min-height:52px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#ffe4bc}
+  .home-pause-banner[hidden],.home-pause-maintenance[hidden],.home-pause-resume[hidden]{display:none}
+  .home-pause-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#ffb547;box-shadow:0 0 12px rgba(255,170,61,.55);animation:pause-glow 2.4s ease-in-out infinite}
+  .home-pause-label{flex:1;min-width:0;font-size:12px;font-weight:650;line-height:1.3}
+  .home-pause-maintenance,.home-pause-resume{flex:none;padding:7px 10px;border-radius:10px;font-size:11px;font-weight:700;color:#ffdda8;background:rgba(245,158,11,.15)}
+  .home-pause-resume:active{transform:scale(.97)}.home-pause-resume:disabled{opacity:.45}
+  @keyframes pause-glow{0%,100%{opacity:.65}50%{opacity:1}}
   .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.module-tile { min-width:0; border-radius:23px; border:1px solid rgba(197,171,240,.16); background:linear-gradient(145deg,rgba(37,23,59,.91),rgba(13,11,20,.95)); overflow:hidden; position:relative; }.module-levels,.module-volume { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) 43%; min-height:185px; }.module-volume { min-height:160px; }.tile-visual { display:grid; place-items:center; min-width:0; position:relative; }.module-levels .tile-visual,.module-volume .tile-visual { grid-column:2; grid-row:1; }.tile-visual:before { content:''; position:absolute; inset:15%; background:radial-gradient(circle,rgba(112,34,252,.12),transparent 72%); filter:blur(12px); }.tile-visual svg { width:92%; position:relative; overflow:visible; }.tile-content { padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; }.module-levels .tile-content,.module-volume .tile-content { grid-column:1; grid-row:1; padding-right:0; }.tile-index { color:#bb9adc; font-size:9px; letter-spacing:.1em; font-weight:700; }.tile-content h4 { font-size:16px; font-weight:700; letter-spacing:-.025em; line-height:1.15; margin:6px 0; }.tile-content p { color:#bab0c2; font-size:11px; line-height:1.4; }.tile-bottom { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }.tile-timeframes { color:#d9c7f5; font-size:10px; letter-spacing:.025em; line-height:1.4; }.tile-content button { align-self:flex-start; border:1px solid rgba(185,146,255,.35); border-radius:999px; padding:8px 13px; background:rgba(112,34,252,.2); color:#eee4ff; font-size:11px; font-weight:650; }.tile-content button:active { transform:scale(.97); }.module-small .tile-content { padding:14px; }.module-small .tile-content h4 { font-size:14px; }.visual-small { height:78px; margin-top:4px; }.visual-small svg { width:90px; }.home-events-title { margin-top:27px; }.home-recent { border-top:1px solid rgba(194,177,217,.14); }.home-event { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 1px; border-bottom:1px solid rgba(194,177,217,.11); }.home-event b { font-size:12px; }.home-event small { display:block; color:#b4a7bf; font-size:10px; margin-top:4px; }.home-event-time { text-align:right; color:#c5b6d3; font-size:10px; }.home-empty { padding:16px 0; color:#a99eb3; font-size:12px; }
   nav { position:fixed; bottom:0; left:0; right:0; z-index:50; display:flex; justify-content:space-around; border-radius:22px 22px 0 0; background:rgba(10,8,17,.96)!important; border-color:rgba(168,128,221,.16)!important; }.nav-btn { display:flex; flex-direction:column; align-items:center; position:relative; min-width:52px; color:#9b8da6; font-size:10px; }.nav-btn svg {width:24px;height:24px;stroke:currentColor;}.nav-active { background:transparent; color:#f1eaff!important; }.nav-active:after { content:''; position:absolute; bottom:0; width:24px; height:3px; border-radius:5px; background:#aa7dff; box-shadow:0 0 13px #7022fc; }.nav-active svg { stroke:#d9c1ff!important; }
   @media(max-width:340px){.home-intro h2{font-size:23px}.home-orbit{width:95px;height:95px}.home-orbit i{inset:34px}.tile-content{padding:14px}.module-levels,.module-volume{grid-template-columns:minmax(0,1fr) 39%}}
@@ -145,6 +152,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .filter-content label.flex{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(48,31,66,.45);border:1px solid rgba(183,158,212,.12)}.filter-content [id^="tf-pills-"]{display:flex;flex-wrap:wrap;gap:6px}.tf-pill{border:1px solid rgba(183,158,212,.2);border-radius:999px;padding:7px 11px;color:#b9acc7;font-size:11px}.tf-pill.is-active{background:#4d2586;color:#fff;border-color:#ac75fb}.filter-content input[type=range]{width:100%}.filter-content .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.filter-content .grid button{padding:8px;border:1px solid rgba(183,158,212,.2);border-radius:10px;font-size:11px}
   #tab-profile>div.glass-card{padding:16px}#tab-profile label.relative{position:relative;display:inline-flex}#tab-profile input[type=checkbox]+div{width:44px;height:24px;border-radius:999px;background:#574d60;position:relative}#tab-profile input[type=checkbox]+div:after{content:'';position:absolute;width:18px;height:18px;top:3px;left:3px;border-radius:50%;background:#f9f5ff;transition:transform .2s}#tab-profile input[type=checkbox]:checked+div{background:#7022fc}#tab-profile input[type=checkbox]:checked+div:after{transform:translateX(20px)}#tab-profile #lang-toggle+div{width:36px;height:20px}#tab-profile #lang-toggle+div:after{width:14px;height:14px}#tab-profile #lang-toggle:checked+div:after{transform:translateX(16px)}
   .exchange-mark{position:relative;overflow:hidden}.exchange-mark img,.exchange-mark svg{display:block;width:21px;height:21px;object-fit:contain}
+.combo-v3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.combo-v3-card{min-width:0;aspect-ratio:1/1;border:1px solid rgba(183,158,212,.18);border-radius:22px;background:rgba(30,20,45,.9);padding:14px;display:flex;flex-direction:column;gap:8px}.combo-v3-card b{font-size:13px;line-height:1.25;color:#f4edff}.combo-v3-card p{font-size:11px;line-height:1.4;color:#bbb0c8;margin:0}.combo-v3-card label{font-size:11px;line-height:1.4;color:#d8cee2}.combo-v3-card input[type=checkbox]{accent-color:#9d6ff2}.combo-v3-card select,.combo-v3-card input[type=number]{max-width:100%;border-radius:9px;background:#241731;color:#f4edff;padding:5px;border:1px solid rgba(183,158,212,.25)}.combo-v3-card details{margin-top:auto}.combo-v3-card summary{color:#c7a6fa;font-size:11px;cursor:pointer}.combo-v3-card .combo-v3-status{color:#f3bf92}.combo-v3-pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}.combo-v3-pool label{display:flex;align-items:center;gap:5px}.combo-v3-actions{display:flex;gap:8px;flex-wrap:wrap}.combo-v3-error{color:#ffb396;font-size:12px;line-height:1.4}
 </style>
 </head>
 <body class="p-4">
@@ -167,6 +175,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <div class="status-updated"><span data-i18n="home_last">Последняя свеча</span><b id="home-updated">—</b></div>
   </section>
   <div class="home-section-title"><div><span class="home-kicker" data-i18n="home_section_kicker">МОНИТОРИНГ</span><h3 data-i18n="home_modules">Модули сигналов</h3></div><button class="home-link" onclick="switchTab('screeners')" data-i18n="home_all_filters">Все фильтры <span>↗</span></button></div>
+  <div id="home-pause-banner" class="home-pause-banner" role="status" aria-live="polite" hidden>
+    <span class="home-pause-dot" aria-hidden="true"></span>
+    <span id="home-pause-label" class="home-pause-label">Уведомления на паузе</span>
+    <span id="home-pause-maintenance" class="home-pause-maintenance" hidden>Техработы</span>
+    <button id="home-pause-resume" class="home-pause-resume" type="button" onclick="resumePauseFromHome()" hidden>Включить</button>
+  </div>
   <section class="module-grid" aria-label="Модули сигналов">
     <article class="module-tile module-levels"><div class="tile-visual visual-levels" aria-hidden="true"><svg viewBox="0 0 280 130" fill="none"><path d="M20 30H260M20 64H260M20 98H260" stroke="#cdc2df" stroke-opacity=".18" stroke-width="1"/><path d="M20 64H260" stroke="#bf9cff" stroke-opacity=".8" stroke-width="1.5"/><rect x="20" y="58" width="240" height="12" fill="#b18aff" fill-opacity=".07"/><path d="M28 91l30-7 25 3 29-33 27 12 22-1 29-26 26 6 25-12" stroke="#e5dbea" stroke-opacity=".85" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="139" cy="66" r="5" fill="#fd8f32"/><path d="M139 74v18M133 92h12" stroke="#fd8f32" stroke-opacity=".65" stroke-width="1.5"/><text x="215" y="54" fill="#b6a1ca" font-family="monospace" font-size="10" letter-spacing="1">LEVEL</text></svg></div><div class="tile-content"><div><span class="tile-index">01 / LEVELS</span><h4 data-i18n="lvl_title">Уровни и ретест</h4><p data-i18n="home_levels_desc">Подходы, пробои и ретесты важных уровней</p></div><div class="tile-bottom"><span id="home-tf-levels" class="tile-timeframes">—</span><button onclick="openModule('levels')" data-i18n="btn_setup">Настроить</button></div></div></article>
     <article class="module-tile module-volume"><div class="tile-visual visual-volume" aria-hidden="true"><svg viewBox="0 0 220 110" fill="none"><path d="M20 86H200M20 56H200M20 26H200" stroke="#e0d4e9" stroke-opacity=".14"/><path d="M30 86V73M47 86V62M64 86V69M81 86V47M98 86V61M115 86V35M132 86V55M149 86V19M166 86V45M183 86V65" stroke="#a890c5" stroke-opacity=".7" stroke-width="6"/><path d="M149 86V19" stroke="#fd8f32" stroke-width="6"/><path d="M138 13h22M149 8v10" stroke="#fd8f32" stroke-width="1.5"/><text x="20" y="106" fill="#a59ab6" font-family="monospace" font-size="9" letter-spacing="1">VOLUME / LIQUIDITY</text></svg></div><div class="tile-content"><div><span class="tile-index">02 / VOLUME</span><h4 data-i18n="vol_title">Объём и свипы</h4><p data-i18n="home_volume_desc">Всплески объёма и захваты ликвидности</p></div><div class="tile-bottom"><span id="home-tf-volume" class="tile-timeframes">—</span><button onclick="openModule('volume')" data-i18n="btn_setup">Настроить</button></div></div></article>
@@ -203,12 +217,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 <!-- ================= 3. TAB: СКРИНЕРЫ (4 МОДУЛЯ С ТФ) ================= -->
 <div id="tab-screeners" class="tab-content hidden design-screen">
   <div class="screen-heading"><span class="home-kicker" data-ui="filters_kicker">НАСТРОЙКИ СИГНАЛОВ</span><h2 data-i18n="nav_st">Фильтры</h2><p data-ui="filters_intro">Общие таймфреймы и отдельные настройки каждого модуля.</p></div>
+  <div class="builder-tabs" role="tablist" aria-label="Разделы фильтров"><button type="button" id="filters-modules-tab" role="tab" aria-selected="true" aria-controls="filters-modules">Модули и комбо</button><button type="button" id="filters-builder-tab" role="tab" aria-selected="false" aria-controls="filters-builder">Конструктор <span>PRO</span></button></div>
+  <div id="filters-modules" role="tabpanel" aria-labelledby="filters-modules-tab">
   <div class="filter-common"><h3 data-ui="common_timeframes">Общие таймфреймы</h3><p data-ui="common_help">Выбор применяется ко всем модулям.</p><div class="common-tfs" id="common-tfs">
     <button type="button" data-tf="15m" onclick="toggleCommonTf('15m')">15m</button><button type="button" data-tf="30m" onclick="toggleCommonTf('30m')">30m</button><button type="button" data-tf="1h" onclick="toggleCommonTf('1h')">1h</button><button type="button" data-tf="2h" onclick="toggleCommonTf('2h')">2h</button><button type="button" data-tf="4h" onclick="toggleCommonTf('4h')">4h</button>
   </div><button type="button" id="common-save-btn" class="secondary-save" onclick="applyCommonTfs()" data-ui="apply_all">Применить ко всем</button><p id="common-error" class="field-error" role="status"></p></div>
   <!-- БЛОК 1: Уровни -->
   <details id="module-card-levels" class="filter-module">
     <summary><span data-i18n="lvl_title">Уровни и ретест</span><span class="filter-chevron">⌄</span></summary><div class="filter-content">
+    <p id="base-turnover-levels" class="screen-note" role="status"></p>
     <div>
       <label class="text-[11px] text-gray-300 font-medium block mb-1.5" data-i18n="tf_lvl">Таймфреймы для уровней</label>
       <div class="flex flex-wrap gap-1.5" id="tf-pills-levels">
@@ -234,12 +251,16 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <input type="checkbox" id="ev-approach" class="w-4 h-4 rounded text-purple-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Цена приближается к найденному уровню.</p></details>
     </div>
-    <div>
+    <div hidden>
       <div class="flex justify-between items-center mb-1 text-xs">
         <span class="text-gray-300" data-i18n="lbl_wgt">Минимальный вес уровня</span>
         <span id="weight-val" class="font-mono font-bold text-purple-300">70 / 100</span>
       </div>
       <input type="range" min="1" max="100" value="70" id="weight-slider" oninput="updateWeight(this.value)" class="w-full slider-purple">
+    </div>
+    <div>
+      <div class="flex justify-between items-center mb-1 text-xs"><span class="text-gray-300">Минимальный вес уровня</span><span id="level-score-v3-val" class="font-mono font-bold text-purple-300">7 / 12</span></div>
+      <input type="range" min="5" max="12" step="1" value="7" id="level-score-v3" oninput="updateLevelScoreV3(this.value)" class="w-full slider-purple" aria-label="Минимальный вес уровня">
     </div>
     <div>
       <label class="text-xs text-gray-300 font-medium block mb-1" data-i18n="lbl_side">Сторона уровня</label>
@@ -254,6 +275,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- БЛОК 2: Объём -->
   <details id="module-card-volume" class="filter-module">
     <summary><span data-i18n="vol_title">Объём и свипы</span><span class="filter-chevron">⌄</span></summary><div class="filter-content">
+    <p id="base-turnover-volume" class="screen-note" role="status"></p>
     <div>
       <label class="text-[11px] text-gray-300 font-medium block mb-1.5" data-i18n="tf_vol">Таймфреймы для объёмов</label>
       <div class="flex flex-wrap gap-1.5" id="tf-pills-volume">
@@ -270,6 +292,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <span data-i18n="lbl_vsp">Аномальный всплеск объема (Volume Spike)</span>
         <input type="checkbox" id="ev-vol-anomaly" checked class="w-4 h-4 rounded text-blue-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Объём заметно превышает обычный для этого рынка.</p></details>
+      <p id="volume-15m-availability" class="screen-note" role="status"></p>
       <label class="flex items-center justify-between p-2 rounded-xl bg-blue-950/40 border border-blue-900/30 text-xs">
         <span data-i18n="lbl_lgb">Захват ликвидности (Liquidity Grab / Stop Hunt)</span>
         <input type="checkbox" id="ev-liq-grab" checked class="w-4 h-4 rounded text-blue-600">
@@ -280,6 +303,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <!-- БЛОК 3: Деривативы -->
   <details id="module-card-derivatives" class="filter-module">
     <summary><span data-i18n="der_title">Деривативы</span><span class="filter-chevron">⌄</span></summary><div class="filter-content">
+    <p id="base-turnover-derivatives" class="screen-note" role="status"></p>
     <div>
       <label class="text-[11px] text-gray-300 font-medium block mb-1.5" data-i18n="tf_der">Таймфреймы для деривативов</label>
       <div class="flex flex-wrap gap-1.5" id="tf-pills-derivatives">
@@ -296,16 +320,19 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <span data-i18n="lbl_oi">Аномалии Открытого интереса (OI Spike)</span>
         <input type="checkbox" id="ev-oi-anomaly" checked class="w-4 h-4 rounded text-amber-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Открытый интерес меняется сильнее обычного.</p></details>
+      <p id="oi-v3-availability" class="screen-note" role="status"></p>
       <label class="flex items-center justify-between p-2 rounded-xl bg-amber-950/40 border border-amber-900/30 text-xs">
         <span data-i18n="lbl_fnd">Экстремальный фандинг (Funding Rate Alert)</span>
         <input type="checkbox" id="ev-funding-anomaly" checked class="w-4 h-4 rounded text-amber-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Ставка финансирования достигает экстремального значения.</p></details>
+      <p id="funding-v3-availability" class="screen-note" role="status"></p>
     </div>
   <p id="module-error-derivatives" class="field-error" role="status"></p><button type="button" id="save-derivatives-btn" class="secondary-save" onclick="saveModule('derivatives')" data-ui="save">Сохранить</button></div></details>
 
   <!-- БЛОК 4: Индикаторы -->
   <details id="module-card-indicators" class="filter-module">
     <summary><span data-i18n="ind_title">Индикаторы</span><span class="filter-chevron">⌄</span></summary><div class="filter-content">
+    <p id="base-turnover-indicators" class="screen-note" role="status"></p>
     <div>
       <label class="text-[11px] text-gray-300 font-medium block mb-1.5" data-i18n="tf_ind">Таймфреймы для индикаторов</label>
       <div class="flex flex-wrap gap-1.5" id="tf-pills-indicators">
@@ -318,17 +345,35 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       </div>
     </div>
     <div class="space-y-2 pt-1 border-t border-purple-900/30">
+      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="multi_div_title">Мульти-дивергенция</span><input type="checkbox" id="multi-div-enabled" class="w-4 h-4 rounded text-pink-600"></label>
+      <details class="signal-explanation"><summary data-ui="multi_div_config">Настроить индикаторы</summary>
+        <p data-ui="multi_div_help">Сигнал появится, когда выбранное число индикаторов подтвердит расхождение.</p>
+        <div id="multi-div-pool" class="combo-v3-pool">
+          <label><input type="checkbox" value="rsi" checked onchange="syncMultiDivergence(this)"> RSI</label>
+          <label><input type="checkbox" value="macd_hist" checked onchange="syncMultiDivergence(this)"> MACD</label>
+          <label><input type="checkbox" value="stochastic" checked onchange="syncMultiDivergence(this)"> Stochastic</label>
+          <label><input type="checkbox" value="cci" checked onchange="syncMultiDivergence(this)"> CCI</label>
+          <label><input type="checkbox" value="mfi" checked onchange="syncMultiDivergence(this)"> MFI</label>
+          <label><input type="checkbox" value="obv" checked onchange="syncMultiDivergence(this)"> OBV</label>
+          <label><input type="checkbox" value="williams_r" checked onchange="syncMultiDivergence(this)"> Williams %R</label>
+          <label><input type="checkbox" value="ao" checked onchange="syncMultiDivergence(this)"> AO</label>
+        </div>
+        <label class="screen-note" for="multi-div-quorum" data-ui="multi_div_quorum">Минимум совпадений</label>
+        <input type="number" id="multi-div-quorum" min="1" max="8" step="1" value="3" class="coin-tools" oninput="syncMultiDivergence()">
+      </details>
+      <div hidden>
       <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs">
         <span data-i18n="lbl_rsi">RSI-дивергенции</span>
         <input type="checkbox" id="ev-rsi-div" checked class="w-4 h-4 rounded text-pink-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Движение цены расходится с движением RSI.</p></details>
+      </div>
       <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs">
         <span data-i18n="lbl_sqz">Сжатие волатильности (Bollinger Squeeze)</span>
         <input type="checkbox" id="ev-squeeze" checked class="w-4 h-4 rounded text-pink-600">
       </label><details class="signal-explanation"><summary>Что это?</summary><p>Волатильность сжимается, указывая на возможное сильное движение.</p></details>
-      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="ema_cross">Пересечение EMA 20/50</span><input type="checkbox" id="ev-ema-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>EMA 20 пересекает EMA 50 на закрытой свече.</p></details>
+      <div><label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="ema_cross">Пересечение EMA 20/50</span><input type="checkbox" id="ev-ema-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>EMA 20 пересекает EMA 50 на закрытой свече.</p></details>
       <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_cross">Пересечение MACD 12/26/9</span><input type="checkbox" id="ev-macd-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>Линия MACD пересекает сигнальную линию на закрытой свече.</p></details>
-      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_div">MACD-дивергенция</span><input type="checkbox" id="ev-macd-div" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>Цена и MACD расходятся на подтверждённых локальных экстремумах.</p></details>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_div">MACD-дивергенция</span><input type="checkbox" id="ev-macd-div" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>Цена и MACD расходятся на подтверждённых локальных экстремумах.</p></details></div>
     </div>
   <p id="module-error-indicators" class="field-error" role="status"></p><button type="button" id="save-indicators-btn" class="secondary-save" onclick="saveModule('indicators')" data-ui="save">Сохранить</button></div></details>
 
@@ -350,10 +395,20 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <p class="screen-note" data-ui="alpha_note">Сектор: минимум 3 монеты и 80% доступных данных. Объём в USDT оценён по цене закрытия. Состав категорий основан на текущих списках Scanny.</p>
     <p id="alpha-error" class="field-error" role="status"></p><button type="button" id="save-alpha-btn" class="secondary-save" onclick="saveAlpha()" data-ui="save">Сохранить</button>
   </div></details>
-  <details class="filter-module"><summary><span data-ui="combo_title">Комбо-сигналы</span></summary><div class="filter-content">
+  <details class="filter-module" id="combo-v3-section"><summary>Комбо-сигналы</summary><div class="filter-content">
+    <p class="screen-note" id="combo-v3-intro">Комбинации условий на закрытой свече.</p>
+    <div id="combo-v3-timeframes" class="tf-pills" aria-label="Таймфреймы комбо"></div>
+    <div id="combo-v3-grid" class="combo-v3-grid" aria-live="polite"></div>
+    <p id="combo-v3-error" class="combo-v3-error" role="status"></p>
+    <div class="combo-v3-actions"><button type="button" id="combo-v3-save" class="secondary-save" disabled>Сохранить</button><button type="button" id="combo-v3-retry" class="exchange-coins" hidden>Повторить</button></div>
+  </div></details>
+  <details hidden class="filter-module"><summary><span data-ui="combo_title">Комбо-сигналы</span></summary><div class="filter-content">
     <p class="screen-note" data-ui="combo_description">Пробой уровня, объём более 2× среднего за 20 свечей и рост открытого интереса более 3% на закрытой свече.</p>
     <div id="combo-tfs" class="tf-pills"><button type="button" data-tf="15m" onclick="toggleComboTf('15m')">15m</button><button type="button" data-tf="30m" onclick="toggleComboTf('30m')">30m</button><button type="button" data-tf="1h" onclick="toggleComboTf('1h')">1h</button><button type="button" data-tf="2h" onclick="toggleComboTf('2h')">2h</button><button type="button" data-tf="4h" onclick="toggleComboTf('4h')">4h</button></div>
     <label class="flex items-center justify-between p-2 text-xs"><span data-ui="combo_breakout">Истинный пробой</span><input id="combo-breakout" type="checkbox" onchange="comboDirty=true"></label>
+    <label class="flex items-center justify-between p-2 text-xs"><span id="whale-title">Возможный вход крупного игрока · 15m</span><input id="combo-whale" type="checkbox" disabled aria-describedby="whale-availability" onchange="comboDirty=true"></label>
+    <p id="whale-availability" class="screen-note" role="status">Проверяем доступность данных по выбранным биржам…</p>
+    <button type="button" id="whale-retry" class="exchange-coins" hidden onclick="loadFeatureAvailability()">Повторить</button>
     <label class="flex items-center justify-between p-2 text-xs"><span data-ui="combo_retest">Безопасный ретест</span><input id="combo-retest" type="checkbox" onchange="comboDirty=true"></label>
     <p class="screen-note" data-ui="combo_retest_note">Ретест уровня, снижение объёма и пинбар или доджи на закрытой свече.</p>
     <label class="flex items-center justify-between p-2 text-xs"><span data-ui="combo_compression">Поджатие к уровню</span><input id="combo-compression" type="checkbox" onchange="comboDirty=true"></label>
@@ -383,6 +438,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <p id="combo-error" class="field-error" role="status"></p><button type="button" id="save-combo-btn" class="secondary-save" onclick="saveCombo()" data-ui="save">Сохранить</button>
   </div></details>
   <button id="save-btn" hidden disabled></button>
+  </div>
+  <section id="filters-builder" role="tabpanel" aria-labelledby="filters-builder-tab" hidden>
+    <div class="builder-head"><div><span class="home-kicker">PRO / КОНСТРУКТОР</span><h3>Мои связки</h3><p>Собирайте условия для персональных сигналов.</p></div><span id="builder-count" class="builder-count"></span></div>
+    <div id="builder-status" class="builder-notice" role="status">Проверяем доступ…</div>
+    <div id="builder-list" class="builder-list"></div>
+    <button id="builder-retry" class="secondary-save" type="button" hidden>Повторить</button>
+    <button id="builder-create" class="secondary-save builder-create" type="button" hidden>+ Создать новую связку</button>
+    <div id="builder-tools" class="builder-tools" hidden>
+      <h4>Импорт по коду</h4><div class="builder-import"><input id="builder-code" type="text" maxlength="21" autocomplete="off" placeholder="SCAN-…" aria-label="Код связки"><button id="builder-import" type="button">Импортировать</button></div><p id="builder-tools-error" role="status"></p>
+      <h4>Готовые шаблоны</h4><div id="builder-presets" class="builder-presets"></div>
+    </div>
+  </section>
 </div>
 
 <!-- ================= 4. TAB: ЛЕНТА ================= -->
@@ -459,9 +526,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <h3 class="font-semibold text-white text-sm" data-ui="v3_plan_title">Будущие тарифы</h3>
     <p class="screen-note" data-ui="v3_plan_note">Планы и новые возможности представлены для ознакомления. Оплата пока отключена, действующий доступ не меняется.</p>
     <div class="glass-card p-3.5"><div class="flex justify-between"><b>Free</b><b>$0 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_free">1 биржа · 1h · уровни и объём · 3 сигнала в день</p></div>
-    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Starter</b><b>$4.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_starter">Все 4 биржи · все ТФ от 15m · отдельные модули</p></div>
-    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Trader</b><b>$8.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_trader">Всё из Starter · 15 комбо · статистика · графики</p></div>
-    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Pro Constructor</b><b>$14.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_pro">Всё из Trader · конструктор · бэктестер · ИИ-анализ</p></div>
+    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Starter</b><b>$4.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_starter">1 биржа · все ТФ от 15m · отдельные модули</p></div>
+    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Trader</b><b>$8.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_trader">1 биржа · 13 комбо · статистика · графики</p></div>
+    <div class="glass-card p-3.5"><div class="flex justify-between"><b>Pro Constructor</b><b>$14.90 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_pro">4 биржи одновременно · конструктор · бэктестер · ИИ-анализ</p></div>
   </div>
 </div>
 
@@ -504,6 +571,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     ru:{"combo_cascade":"Возможный каскад и откуп · 15m","combo_cascade_note":"Оценка по цене, OI, объёму и тени свечи. Не подтверждает факт ликвидаций; выберите 15m.","combo_fake":"Фейк-памп","combo_fake_note":"Рост цены 5–10%, высокий фандинг и снижение открытого интереса.","combo_quiet":"Тихий набор","combo_quiet_note":"Изменение цены за сутки менее 2%, снижение объёма и рост ОИ на пяти закрытиях.","combo_knife":"Ловля ножа по RSI · 15m + 1h","combo_knife_note":"RSI ниже 20 на 15m и 1h, бычий пинбар и объём более 2× на 15m. Выберите оба таймфрейма.","combo_trend":"Тренд-шифт","combo_trend_note":"EMA и MACD пересекаются с интервалом до 5 свечей; дневной VWAP оценён по свечам UTC.","combo_bb":"Взрыв Боллинджера","combo_bb_note":"Закрытие за полосой, расширение после сжатия и повышенный объём.","combo_mtf":"MTF-дивергенция · 15m + 1h","combo_mtf_note":"Совпадение направлений RSI или MACD на 15m и 1h. Выберите оба таймфрейма.","combo_flush":"Сброс пассажиров · 15m","combo_flush_note":"Падение цены и ОИ с всплеском ликвидаций лонгов. Выберите 15m. Binance и Bitget: поток неполный; Bybit: сумма оценочная; BingX: данные недоступны.","combo_absorption":"Аномальная абсорбция","combo_absorption_note":"Объём 3–5×, доджи с небольшим изменением цены и касание сильного уровня.","combo_long_squeeze":"Топливо для лонг-сквиза","combo_long_squeeze_note":"Положительный фандинг, рост открытого интереса и подход к поддержке.","combo_short_squeeze":"Топливо для шорт-сквиза","combo_short_squeeze_note":"Отрицательный фандинг, рост открытого интереса и подход к сопротивлению.","combo_compression":"Поджатие к уровню","combo_compression_note":"Касание уровня, сжатие полос Боллинджера и рост открытого интереса.","combo_retest":"Безопасный ретест","combo_retest_note":"Ретест уровня, снижение объёма и пинбар или доджи на закрытой свече.","combo_title":"Комбо-сигналы","combo_description":"Пробой уровня, объём более 2× среднего за 20 свечей и рост открытого интереса более 3% на закрытой свече.","combo_breakout":"Истинный пробой","liquidation_title":"Ликвидации · 15m","liquidation_intro":"Всплеск от 2× среднего за 24 часа. Первые сигналы появятся после 24 часов непрерывного наблюдения.","liquidation_coverage":"Bybit: сумма оценена по цене банкротства. Binance: неполный поток и оценочная сумма. Bitget: неполный поток. BingX: данные недоступны.","liquidation_spike":"Всплеск ликвидаций","liquidation_min":"Минимальная сумма за 15 минут, USDT","alpha_title":"Альфа-радар","alpha_intro":"Расхождение с BTC по одной закрытой свече и синхронное движение монет сектора на выбранной бирже.","alpha_relative":"Расхождение с BTC","alpha_min_diff":"Минимальная разница, п.п.","alpha_sector":"Секторный поток","alpha_min_pct":"Минимальная доля монет, %","alpha_min_volume":"Объём относительно среднего, ×","alpha_note":"Сектор: минимум 3 монеты и 80% доступных данных. Объём в USDT оценён по цене закрытия. Состав категорий основан на текущих списках Scanny.",ema_cross:'Пересечение EMA 20/50',macd_cross:'Пересечение MACD 12/26/9',macd_div:'MACD-дивергенция',v3_plan_title:'Будущие тарифы',v3_plan_note:'Планы и новые возможности представлены для ознакомления. Оплата пока отключена, действующий доступ не меняется.',v3_free:'1 биржа · 1h · уровни и объём · 3 сигнала в день',v3_starter:'Все 4 биржи · все ТФ от 15m · отдельные модули',v3_trader:'Всё из Starter · 15 комбо · статистика · графики',v3_pro:'Всё из Trader · конструктор · бэктестер · ИИ-анализ',markets_kicker:'БИРЖИ И МОНЕТЫ',markets_intro:'Биржи для сигналов и список отслеживаемых монет.',exchanges:'Биржи',exchange_help:'Нажмите на карточку, чтобы включить или выключить биржу.',coins_button:'Монеты ↗',coin_list:'СПИСОК МОНЕТ',refresh:'Обновить ↻',top:'Топ',memes:'Мемы',select_all:'Выбрать все',clear_all:'Снять все',save_markets:'Сохранить рынки',filters_kicker:'НАСТРОЙКИ СИГНАЛОВ',filters_intro:'Общие таймфреймы и отдельные настройки каждого модуля.',common_timeframes:'Общие таймфреймы',common_help:'Выбор применяется ко всем модулям.',apply_all:'Применить ко всем',events_kicker:'АКТИВНОСТЬ РЫНКА',events_intro:'Последние сигналы по выбранным настройкам.',account_kicker:'АККАУНТ',profile_intro:'Тариф, уведомления и настройки приложения.',preferences:'ПРЕДПОЧТЕНИЯ',invitations:'ПРИГЛАШЕНИЯ',event_time:'Время событий',local_time:'Местное',unsaved_title:'Несохранённые изменения',save:'Сохранить',discard:'Не сохранять',stay:'Остаться'},
     en:{"combo_cascade":"Possible cascade and reversal · 15m","combo_cascade_note":"Estimated from price, OI, volume and candle wick. Does not confirm liquidations; select 15m.","combo_fake":"Fake pump","combo_fake_note":"Price rises 5–10%, funding is high and open interest falls.","combo_quiet":"Quiet accumulation","combo_quiet_note":"Price changes less than 2% over 24h, volume falls and OI rises across five closes.","combo_knife":"RSI knife catch · 15m + 1h","combo_knife_note":"RSI below 20 on 15m and 1h, bullish pin bar and volume above 2× on 15m. Select both timeframes.","combo_trend":"Trend shift","combo_trend_note":"EMA and MACD crosses within 5 candles; daily UTC VWAP is estimated from candles.","combo_bb":"Bollinger breakout","combo_bb_note":"Close beyond the band, expansion after compression and elevated volume.","combo_mtf":"MTF divergence · 15m + 1h","combo_mtf_note":"Matching RSI or MACD divergence directions on 15m and 1h. Select both timeframes.","combo_flush":"Passenger flush · 15m","combo_flush_note":"Price and OI fall with a surge of long liquidations. Select 15m. Binance and Bitget: partial feed; Bybit: estimated value; BingX: unavailable.","combo_absorption":"Unusual absorption","combo_absorption_note":"Volume 3–5×, a doji with limited price change and a touch of a strong level.","combo_long_squeeze":"Long-squeeze setup","combo_long_squeeze_note":"Positive funding, rising open interest and approach to support.","combo_short_squeeze":"Short-squeeze setup","combo_short_squeeze_note":"Negative funding, rising open interest and approach to resistance.","combo_compression":"Level compression","combo_compression_note":"A level touch, Bollinger band compression and rising open interest.","combo_retest":"Safe retest","combo_retest_note":"A level retest with declining volume and a pin bar or doji on a closed candle.","combo_title":"Combo signals","combo_description":"A level breakout with volume above 2× the previous 20-candle average and open interest growth above 3% on a closed candle.","combo_breakout":"True breakout","liquidation_title":"Liquidations · 15m","liquidation_intro":"Spike from 2× the 24-hour average. Signals require 24 hours of continuous coverage.","liquidation_coverage":"Bybit: value estimated from bankruptcy price. Binance: partial feed and estimated value. Bitget: partial feed. BingX: unavailable.","liquidation_spike":"Liquidation spike","liquidation_min":"Minimum 15-minute amount, USDT","alpha_title":"Alpha radar","alpha_intro":"Opposite movement to BTC on a closed candle and synchronized sector moves on the selected exchange.","alpha_relative":"BTC decoupling","alpha_min_diff":"Minimum difference, percentage points","alpha_sector":"Sector flow","alpha_min_pct":"Minimum share of coins, %","alpha_min_volume":"Volume relative to average, ×","alpha_note":"Sector: at least 3 coins and 80% data coverage. USDT volume is estimated from the closing price. Categories use Scanny’s current lists.",ema_cross:'EMA 20/50 crossover',macd_cross:'MACD 12/26/9 crossover',macd_div:'MACD divergence',v3_plan_title:'Upcoming plans',v3_plan_note:'Plans and new features are for preview. Payments are disabled; current access is unchanged.',v3_free:'1 exchange · 1h · levels and volume · 3 alerts daily',v3_starter:'All 4 exchanges · timeframes from 15m · individual modules',v3_trader:'Everything in Starter · 15 combos · statistics · charts',v3_pro:'Everything in Trader · builder · backtester · AI analysis',markets_kicker:'EXCHANGES & COINS',markets_intro:'Signal exchanges and the list of tracked coins.',exchanges:'Exchanges',exchange_help:'Tap a card to enable or disable its signals.',coins_button:'Coins ↗',coin_list:'COINS',refresh:'Refresh ↻',top:'Top',memes:'Memes',select_all:'Select all',clear_all:'Clear all',save_markets:'Save markets',filters_kicker:'SIGNAL SETTINGS',filters_intro:'Shared timeframes and individual module settings.',common_timeframes:'Shared timeframes',common_help:'This selection applies to all modules.',apply_all:'Apply to all',events_kicker:'MARKET ACTIVITY',events_intro:'Recent signals matching the selected settings.',account_kicker:'ACCOUNT',profile_intro:'Plan, notifications and app settings.',preferences:'PREFERENCES',invitations:'REFERRALS',event_time:'Event time',local_time:'Local',unsaved_title:'Unsaved changes',save:'Save',discard:'Discard',stay:'Stay'}
   };
+  Object.assign(uiCopy.ru,{multi_div_title:'Мульти-дивергенция',multi_div_config:'Настроить индикаторы',multi_div_help:'Сигнал появится, когда выбранное число индикаторов подтвердит расхождение.',multi_div_quorum:'Минимум совпадений',v3_starter:'1 биржа · все ТФ от 15m · отдельные модули',v3_trader:'1 биржа · 13 комбо · статистика · графики',v3_pro:'4 биржи одновременно · конструктор · бэктестер · ИИ-анализ'});
+  Object.assign(uiCopy.en,{multi_div_title:'Multi-divergence',multi_div_config:'Choose indicators',multi_div_help:'A signal appears when the selected number of indicators confirms a divergence.',multi_div_quorum:'Minimum matches',v3_starter:'1 exchange · timeframes from 15m · individual modules',v3_trader:'1 exchange · 13 combos · statistics · charts',v3_pro:'4 exchanges at once · builder · backtester · AI analysis'});
   function currentLanguage(){return document.getElementById('lang-toggle')?.checked?'ru':'en';}
   function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();}
 
@@ -608,6 +677,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   async function openModule(moduleName) {
     if (!(await switchTab('screeners'))) return;
+    window.scannyBuilder?.showModules();
     const card = document.getElementById('module-card-' + moduleName);
     if (card) {
       card.open = true;
@@ -627,6 +697,79 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let marketRequest = 0;
   const multiExchangeAllowed = () => currentPlan === 'pro' || currentPlan === 'trial';
   const exchangeNames = {bingx:'BingX',binance:'Binance',bybit:'Bybit',bitget:'Bitget'};
+  let featureCapabilities;
+  function renderFeatureAvailability(){
+    const note=document.getElementById('whale-availability'),toggle=document.getElementById('combo-whale'),title=document.getElementById('whale-title'),retry=document.getElementById('whale-retry');
+    if(!note||!toggle||!title||!retry)return;
+    window.comboV3?.render();
+    const ru=currentLanguage()==='ru',selected=supportedExchanges.filter(ex=>exchangeSettings[ex]?.enabled);
+    for(const mod of ['levels','volume','derivatives','indicators']){
+      const target=document.getElementById('base-turnover-'+mod);
+      if(!target||!moduleTfs[mod])continue;
+      const entries=[];
+      for(const tf of ['15m','30m','1h','2h','4h']){
+        if(!moduleTfs[mod].has(tf))continue;
+        const states=featureCapabilities?.features?.['base_turnover_'+tf+'_v3'];
+        const missing=selected.filter(ex=>states?.[ex]?.available!==true);
+        if(missing.length)entries.push(tf.toUpperCase()+': '+missing.map(ex=>exchangeNames[ex]).join(', '));
+      }
+      const notes=[];
+      if(entries.length)notes.push((ru?'Данные оборота для новых сигналов недоступны или проверяются — ':'Turnover data for new signals is unavailable or under review — ')+entries.join(' · '));
+      const bounded=selected.includes('bingx')&&[...moduleTfs[mod]].some(tf=>featureCapabilities?.features?.['base_turnover_'+tf+'_v3']?.bingx?.method==='guaranteed_lower_bound');
+      if(bounded)notes.push(ru?'BingX: порог проверяется по гарантированной нижней границе оборота. Если подтвердить его нельзя, сигнал пропускается.':'BingX: the threshold is checked against a guaranteed turnover lower bound. Signals are skipped when it cannot be confirmed.');
+      const cacheOnly=selected.includes('bybit')&&[...moduleTfs[mod]].some(tf=>featureCapabilities?.features?.['base_turnover_'+tf+'_v3']?.bybit?.method==='same_candle_only');
+      if(cacheOnly)notes.push(ru?'Bybit: если точный оборот закрытой свечи недоступен, сигнал пропускается.':'Bybit: the signal is skipped if exact turnover for the closed candle is unavailable.');
+      target.textContent=notes.join(' ');
+    }
+    const volumeNote=document.getElementById('volume-15m-availability');
+    if(volumeNote){
+      if(!moduleTfs.volume.has('15m'))volumeNote.textContent='';
+      else if(!featureCapabilities)volumeNote.textContent=featureCapabilities===undefined?(ru?'15m: проверяем доступность оборота свечи.':'15m: checking candle turnover availability.'):(ru?'15m: не удалось проверить доступность оборота.':'15m: could not check candle turnover availability.');
+      else {
+        const states=featureCapabilities.features?.volume_spike_15m_v3||{};
+        const unavailable=selected.filter(ex=>states[ex]?.available!==true);
+        volumeNote.textContent=unavailable.length?(ru?'Всплеск объёма 15m пока недоступен: ':'15m volume spike is currently unavailable: ')+unavailable.map(ex=>exchangeNames[ex]).join(', '):'';
+      }
+    }
+    for(const [feature,toggleId,noteId] of [['futures_oi_usdt_v3','ev-oi-anomaly','oi-v3-availability'],['funding_trend_v3','ev-funding-anomaly','funding-v3-availability']]){
+      const control=document.getElementById(toggleId),status=document.getElementById(noteId);
+      if(!control||!status)continue;
+      if(!featureCapabilities){control.disabled=true;status.textContent=featureCapabilities===undefined?(ru?'Проверяем доступность данных…':'Checking data availability…'):(ru?'Не удалось проверить доступность данных.':'Could not check data availability.');continue;}
+      const states=featureCapabilities.features?.[feature]||{};
+      const missing=selected.filter(ex=>states[ex]?.available!==true);
+      const available=selected.filter(ex=>states[ex]?.available===true);
+      control.disabled=!available.length;
+      if(!selected.length)status.textContent=ru?'Выберите биржу в разделе «Рынки».':'Select an exchange in Markets.';
+      else if(missing.length)status.textContent=(ru?'Данные недоступны или проверяются: ':'Data unavailable or under review: ')+missing.map(ex=>exchangeNames[ex]).join(', ')+(control.checked?(ru?'. Настройка сохранится.':'. Preference remains saved.'):'');
+      else status.textContent=ru?'Для сравнения нужны два снимка на закрытии выбранного таймфрейма.':'Comparison requires two snapshots at the selected timeframe closes.';
+    }
+    title.textContent=ru?'Возможный вход крупного игрока · 15m':'Possible whale entry · 15m';
+    retry.textContent=ru?'Повторить':'Retry';retry.hidden=featureCapabilities!==null;
+    if(!featureCapabilities){toggle.disabled=true;note.textContent=featureCapabilities===undefined?(ru?'Проверяем доступность данных…':'Checking data availability…'):(ru?'Доступность данных не получена.':'Data availability could not be loaded.');return;}
+    const values=featureCapabilities.features?.whale_entry||{};
+    const ready=selected.filter(ex=>values[ex]?.available===true);
+    toggle.disabled=ready.length===0;
+    if(!selected.length){note.textContent=ru?'Выберите биржу в разделе «Рынки».':'Select an exchange in Markets.';return;}
+    note.textContent=selected.map(ex=>{
+      const state=values[ex];
+      const label=state?.available===true?(ru?'доступно':'available'):
+        state?.reason==='verification_pending'?(ru?'данные проверяются':'data under verification'):
+        (ru?'данные не подключены':'data not connected');
+      return exchangeNames[ex]+': '+label;
+    }).join(' · ');
+    if(toggle.disabled&&toggle.checked)note.textContent+=ru?' · Настройка сохранена, сигналы временно недоступны.':' · Preference saved; signals are temporarily unavailable.';
+  }
+  async function loadFeatureAvailability(){
+    featureCapabilities=undefined;renderFeatureAvailability();
+    try{
+      const base=window.location.hostname.includes('github.io')?'https://157.228.127.251.nip.io':'';
+      const response=await fetch(base+'/api/exchange-capabilities',{headers:{'X-Telegram-Init-Data':tg?.initData||''}});
+      if(!response.ok)throw new Error('Unavailable');
+      const payload=await response.json();if(payload?.version!==1||!payload.features)throw new Error('Invalid capabilities');
+      featureCapabilities=payload;
+    }catch(_){featureCapabilities=null;}
+    renderFeatureAvailability();
+  }
   const marketPriceCache = {};
   let coinView = 'list';
   try { if (localStorage.getItem('scanny-coin-view') === 'grid') coinView='grid'; } catch (_) {}
@@ -654,6 +797,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const names = supportedExchanges.filter(ex=>exchangeSettings[ex].enabled).map(ex=>exchangeNames[ex]);
     document.getElementById('market-selection-count').textContent = (currentLanguage()==='ru'?'Выбрано: ':'Selected: ')+names.length;
     document.getElementById('exchange-plan-hint').textContent = names.length ? (currentLanguage()==='ru'?'Сигналы: ':'Signals: ')+names.join(', ') : (currentLanguage()==='ru'?'Выберите биржу для сигналов.':'Select an exchange for signals.');
+    renderFeatureAvailability();
   }
   function toggleExchange(ex) {
     const state=exchangeSettings[ex];
@@ -767,13 +911,20 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       b.className = `tf-btn-${mod} tf-pill` + (moduleTfs[mod].has(t) ? ' is-active' : '');
       b.setAttribute('aria-pressed',String(moduleTfs[mod].has(t)));
     });
+    renderFeatureAvailability();
   }
 
   let settingsReady = false;
   let activeWeight = 70;
+  let activeLevelScoreV3 = 7;
   function updateWeight(val) {
     activeWeight = parseInt(val);
     document.getElementById('weight-val').textContent = activeWeight + ' / 100';
+  }
+  function updateLevelScoreV3(val) {
+    const value=Number(val);
+    activeLevelScoreV3=Number.isInteger(value)&&value>=5&&value<=12?value:7;
+    document.getElementById('level-score-v3-val').textContent=activeLevelScoreV3+' / 12';
   }
 
   let activeSide = 'any';
@@ -795,6 +946,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     });
     document.getElementById('weight-slider').value = 70;
     updateWeight(70);
+    document.getElementById('level-score-v3').value=7;updateLevelScoreV3(7);
     document.getElementById('ev-retest').checked = true;
     document.getElementById('ev-breakout').checked = true;
     document.getElementById('ev-approach').checked = false;
@@ -824,11 +976,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let alphaDirty=false;
   let comboDirty=false;
   let comboTfs=new Set(['15m','30m','1h','2h','4h']);
-  let savedCombo={timeframes:[...comboTfs],true_breakout_enabled:false,safe_retest_enabled:false,level_compression_enabled:false,short_squeeze_enabled:false,long_squeeze_enabled:false,absorption_enabled:false,passenger_flush_enabled:false,mtf_divergence_enabled:false,bollinger_breakout_enabled:false,trend_shift_enabled:false,rsi_knife_enabled:false,quiet_accumulation_enabled:false,fake_pump_enabled:false,estimated_cascade_enabled:false};
+  let savedCombo={timeframes:[...comboTfs],true_breakout_enabled:false,safe_retest_enabled:false,level_compression_enabled:false,short_squeeze_enabled:false,long_squeeze_enabled:false,absorption_enabled:false,passenger_flush_enabled:false,mtf_divergence_enabled:false,bollinger_breakout_enabled:false,trend_shift_enabled:false,rsi_knife_enabled:false,quiet_accumulation_enabled:false,fake_pump_enabled:false,estimated_cascade_enabled:false,whale_entry_enabled:false};
   function renderComboTfs(){document.querySelectorAll('#combo-tfs [data-tf]').forEach(b=>{b.className='tf-pill'+(comboTfs.has(b.dataset.tf)?' is-active':'');b.setAttribute('aria-pressed',String(comboTfs.has(b.dataset.tf)));});}
   function toggleComboTf(tf){if(comboTfs.has(tf)){if(comboTfs.size>1)comboTfs.delete(tf)}else comboTfs.add(tf);comboDirty=true;renderComboTfs();}
-  function setComboDraft(value){const v=value&&typeof value==='object'?value:savedCombo;savedCombo={timeframes:normalizeModuleTimeframes(v.timeframes||savedCombo.timeframes),true_breakout_enabled:v.true_breakout_enabled===true,safe_retest_enabled:v.safe_retest_enabled===true,level_compression_enabled:v.level_compression_enabled===true,short_squeeze_enabled:v.short_squeeze_enabled===true,long_squeeze_enabled:v.long_squeeze_enabled===true,absorption_enabled:v.absorption_enabled===true,passenger_flush_enabled:v.passenger_flush_enabled===true,mtf_divergence_enabled:v.mtf_divergence_enabled===true,bollinger_breakout_enabled:v.bollinger_breakout_enabled===true,trend_shift_enabled:v.trend_shift_enabled===true,rsi_knife_enabled:v.rsi_knife_enabled===true,quiet_accumulation_enabled:v.quiet_accumulation_enabled===true,fake_pump_enabled:v.fake_pump_enabled===true,estimated_cascade_enabled:v.estimated_cascade_enabled===true};comboTfs=new Set(savedCombo.timeframes);document.getElementById('combo-breakout').checked=savedCombo.true_breakout_enabled;document.getElementById('combo-retest').checked=savedCombo.safe_retest_enabled;document.getElementById('combo-compression').checked=savedCombo.level_compression_enabled;document.getElementById('combo-short-squeeze').checked=savedCombo.short_squeeze_enabled;document.getElementById('combo-long-squeeze').checked=savedCombo.long_squeeze_enabled;document.getElementById('combo-absorption').checked=savedCombo.absorption_enabled;document.getElementById('combo-flush').checked=savedCombo.passenger_flush_enabled;document.getElementById('combo-mtf').checked=savedCombo.mtf_divergence_enabled;document.getElementById('combo-bb').checked=savedCombo.bollinger_breakout_enabled;document.getElementById('combo-trend').checked=savedCombo.trend_shift_enabled;document.getElementById('combo-knife').checked=savedCombo.rsi_knife_enabled;document.getElementById('combo-quiet').checked=savedCombo.quiet_accumulation_enabled;document.getElementById('combo-fake').checked=savedCombo.fake_pump_enabled;document.getElementById('combo-cascade').checked=savedCombo.estimated_cascade_enabled;comboDirty=false;renderComboTfs();}
-  function comboDraft(){return {timeframes:[...comboTfs],true_breakout_enabled:document.getElementById('combo-breakout').checked,safe_retest_enabled:document.getElementById('combo-retest').checked,level_compression_enabled:document.getElementById('combo-compression').checked,short_squeeze_enabled:document.getElementById('combo-short-squeeze').checked,long_squeeze_enabled:document.getElementById('combo-long-squeeze').checked,absorption_enabled:document.getElementById('combo-absorption').checked,passenger_flush_enabled:document.getElementById('combo-flush').checked,mtf_divergence_enabled:document.getElementById('combo-mtf').checked,bollinger_breakout_enabled:document.getElementById('combo-bb').checked,trend_shift_enabled:document.getElementById('combo-trend').checked,rsi_knife_enabled:document.getElementById('combo-knife').checked,quiet_accumulation_enabled:document.getElementById('combo-quiet').checked,fake_pump_enabled:document.getElementById('combo-fake').checked,estimated_cascade_enabled:document.getElementById('combo-cascade').checked};}
+  function setComboDraft(value){const v=value&&typeof value==='object'?value:savedCombo;savedCombo={timeframes:normalizeModuleTimeframes(v.timeframes||savedCombo.timeframes),true_breakout_enabled:v.true_breakout_enabled===true,safe_retest_enabled:v.safe_retest_enabled===true,level_compression_enabled:v.level_compression_enabled===true,short_squeeze_enabled:v.short_squeeze_enabled===true,long_squeeze_enabled:v.long_squeeze_enabled===true,absorption_enabled:v.absorption_enabled===true,passenger_flush_enabled:v.passenger_flush_enabled===true,mtf_divergence_enabled:v.mtf_divergence_enabled===true,bollinger_breakout_enabled:v.bollinger_breakout_enabled===true,trend_shift_enabled:v.trend_shift_enabled===true,rsi_knife_enabled:v.rsi_knife_enabled===true,quiet_accumulation_enabled:v.quiet_accumulation_enabled===true,fake_pump_enabled:v.fake_pump_enabled===true,estimated_cascade_enabled:v.estimated_cascade_enabled===true,whale_entry_enabled:v.whale_entry_enabled===true};comboTfs=new Set(savedCombo.timeframes);document.getElementById('combo-breakout').checked=savedCombo.true_breakout_enabled;document.getElementById('combo-retest').checked=savedCombo.safe_retest_enabled;document.getElementById('combo-compression').checked=savedCombo.level_compression_enabled;document.getElementById('combo-short-squeeze').checked=savedCombo.short_squeeze_enabled;document.getElementById('combo-long-squeeze').checked=savedCombo.long_squeeze_enabled;document.getElementById('combo-absorption').checked=savedCombo.absorption_enabled;document.getElementById('combo-flush').checked=savedCombo.passenger_flush_enabled;document.getElementById('combo-mtf').checked=savedCombo.mtf_divergence_enabled;document.getElementById('combo-bb').checked=savedCombo.bollinger_breakout_enabled;document.getElementById('combo-trend').checked=savedCombo.trend_shift_enabled;document.getElementById('combo-knife').checked=savedCombo.rsi_knife_enabled;document.getElementById('combo-quiet').checked=savedCombo.quiet_accumulation_enabled;document.getElementById('combo-fake').checked=savedCombo.fake_pump_enabled;document.getElementById('combo-cascade').checked=savedCombo.estimated_cascade_enabled;document.getElementById('combo-whale').checked=savedCombo.whale_entry_enabled;comboDirty=false;renderComboTfs();}
+  function comboDraft(){return {timeframes:[...comboTfs],true_breakout_enabled:document.getElementById('combo-breakout').checked,safe_retest_enabled:document.getElementById('combo-retest').checked,level_compression_enabled:document.getElementById('combo-compression').checked,short_squeeze_enabled:document.getElementById('combo-short-squeeze').checked,long_squeeze_enabled:document.getElementById('combo-long-squeeze').checked,absorption_enabled:document.getElementById('combo-absorption').checked,passenger_flush_enabled:document.getElementById('combo-flush').checked,mtf_divergence_enabled:document.getElementById('combo-mtf').checked,bollinger_breakout_enabled:document.getElementById('combo-bb').checked,trend_shift_enabled:document.getElementById('combo-trend').checked,rsi_knife_enabled:document.getElementById('combo-knife').checked,quiet_accumulation_enabled:document.getElementById('combo-quiet').checked,fake_pump_enabled:document.getElementById('combo-fake').checked,estimated_cascade_enabled:document.getElementById('combo-cascade').checked,whale_entry_enabled:document.getElementById('combo-whale').checked};}
   async function saveCombo(){const button=document.getElementById('save-combo-btn'),error=document.getElementById('combo-error'),draft=comboDraft();error.textContent='';if(!draft.timeframes.length){error.textContent='Выберите таймфрейм.';return false;}button.disabled=true;try{await postSettings('/api/settings/combo',draft);savedCombo=JSON.parse(JSON.stringify(draft));comboDirty=JSON.stringify(comboDraft())!==JSON.stringify(draft);markSaved(button);return true;}catch(_){error.textContent='Не удалось сохранить. Попробуйте ещё раз.';button.disabled=false;return false;}}
   let alphaTfs=new Set(['15m','30m','1h','2h','4h']);
   let savedAlpha={timeframes:[...alphaTfs],relative_enabled:false,sector_enabled:false,relative_pp:2,sector_participation_pct:60,sector_volume_multiple:1.5};
@@ -849,8 +1001,35 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
   function moduleDraft(mod){
     const result={timeframes:Array.from(moduleTfs[mod]),signals:Object.entries(moduleControls[mod]).filter(([id])=>document.getElementById(id).checked).map(([,signal])=>signal)};
-    if(mod==='levels'){result.min_level_weight=activeWeight;result.level_side=activeSide;}
+    if(mod==='levels'){result.min_level_weight=activeWeight;result.level_score_v3=activeLevelScoreV3;result.level_side=activeSide;}
+    if(mod==='indicators'){
+      const multi=multiDivergenceDraft();result.multi_divergence_enabled=multi.enabled;
+      result.multi_divergence_indicators=multi.indicators;result.multi_divergence_quorum=multi.quorum;
+    }
     return result;
+  }
+  function multiDivergenceDraft(){
+    return {enabled:document.getElementById('multi-div-enabled').checked,
+      indicators:Array.from(document.querySelectorAll('#multi-div-pool input:checked')).map(input=>input.value),
+      quorum:Number(document.getElementById('multi-div-quorum').value)};
+  }
+  function syncMultiDivergence(changed){
+    const inputs=Array.from(document.querySelectorAll('#multi-div-pool input'));
+    if(changed&&!inputs.some(input=>input.checked))changed.checked=true;
+    const count=inputs.filter(input=>input.checked).length,field=document.getElementById('multi-div-quorum');
+    field.max=String(count);
+    const number=Number(field.value);
+    if(!Number.isInteger(number)||number<1)field.value='1';
+    else if(number>count)field.value=String(count);
+  }
+  function setMultiDivergenceDraft(value){
+    const known=['rsi','macd_hist','stochastic','cci','mfi','obv','williams_r','ao'];
+    const selected=Array.isArray(value?.indicators)?known.filter(key=>value.indicators.includes(key)):known;
+    const pool=selected.length?selected:known;
+    document.getElementById('multi-div-enabled').checked=value?.enabled===true;
+    document.querySelectorAll('#multi-div-pool input').forEach(input=>{input.checked=pool.includes(input.value)});
+    document.getElementById('multi-div-quorum').value=Number.isInteger(value?.quorum)?value.quorum:3;
+    syncMultiDivergence();
   }
   function setModuleDirty(mod){if(moduleControls[mod])dirtyModules.add(mod);}
   function toggleCommonTf(tf){
@@ -890,13 +1069,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   async function applyCommonTfs(){
     const error=document.getElementById('common-error'),button=document.getElementById('common-save-btn');error.textContent='';
     if(!commonTfs.size){error.textContent='Выберите хотя бы один таймфрейм.';return false;}
-    if((dirtyModules.size||alphaDirty||comboDirty) && !window.confirm('Индивидуальные изменения таймфреймов будут заменены общим выбором. Продолжить?'))return false;
+    if((dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty()) && !window.confirm('Индивидуальные изменения таймфреймов будут заменены общим выбором. Продолжить?'))return false;
     const chosen=Array.from(commonTfs);button.disabled=true;
     try{
       await postSettings('/api/settings/timeframes',{timeframes:chosen});
       for(const mod of Object.keys(moduleControls)){moduleTfs[mod]=new Set(chosen);updateModuleTfPills(mod);}
       alphaTfs=new Set(chosen);savedAlpha.timeframes=[...chosen];renderAlphaTfs();
       comboTfs=new Set(chosen);savedCombo.timeframes=[...chosen];renderComboTfs();
+      window.comboV3?.applyCommon(chosen);
       for(const mod of Object.keys(moduleControls)){
         if(savedModuleDrafts[mod])savedModuleDrafts[mod].timeframes=[...chosen];
         if(savedModuleDrafts[mod] && JSON.stringify(moduleDraft(mod))===JSON.stringify(savedModuleDrafts[mod]))dirtyModules.delete(mod);
@@ -920,35 +1100,36 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const value=savedModuleDrafts[mod];if(!value)return;
     moduleTfs[mod]=new Set(value.timeframes);
     for(const [id,signal] of Object.entries(moduleControls[mod]))document.getElementById(id).checked=value.signals.includes(signal);
-    if(mod==='levels'){document.getElementById('weight-slider').value=value.min_level_weight;updateWeight(value.min_level_weight);setSide(value.level_side);}
+    if(mod==='indicators')setMultiDivergenceDraft({enabled:value.multi_divergence_enabled,indicators:value.multi_divergence_indicators,quorum:value.multi_divergence_quorum});
+    if(mod==='levels'){document.getElementById('weight-slider').value=value.min_level_weight;updateWeight(value.min_level_weight);document.getElementById('level-score-v3').value=value.level_score_v3;updateLevelScoreV3(value.level_score_v3);setSide(value.level_side);}
     updateModuleTfPills(mod);
   }
   async function resolveUnsavedChanges(target){
     const markets=document.getElementById('tab-quotes'),filters=document.getElementById('tab-screeners');
     const leavingMarkets=markets && !markets.classList.contains('hidden') && target!=='quotes' && marketDirty;
-    const leavingFilters=filters && !filters.classList.contains('hidden') && target!=='screeners' && (dirtyModules.size>0||commonDirty||liquidationDirty||alphaDirty||comboDirty);
+    const leavingFilters=filters && !filters.classList.contains('hidden') && target!=='screeners' && (dirtyModules.size>0||commonDirty||liquidationDirty||alphaDirty||comboDirty||window.comboV3?.dirty());
     if(!leavingMarkets&&!leavingFilters)return true;
     const dialog=document.getElementById('unsaved-dialog');
     let choice;
     if(!dialog || typeof dialog.showModal!=='function')choice=window.confirm('Есть несохранённые изменения. Отменить их и перейти?')?'discard':'stay';
     else {
       const description=document.getElementById('unsaved-description');
-      description.textContent=commonDirty&&(dirtyModules.size||alphaDirty||comboDirty)?'Сначала сохраните модули и отдельно примените общий выбор, либо отмените изменения.':'Сохранить изменения перед переходом?';
+      description.textContent=commonDirty&&(dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty())?'Сначала сохраните модули и отдельно примените общий выбор, либо отмените изменения.':'Сохранить изменения перед переходом?';
       choice=await new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true});dialog.showModal();});
     }
     if(choice==='stay'||!choice)return false;
     if(choice==='save'){
-      if(commonDirty&&(dirtyModules.size||alphaDirty||comboDirty)){return false;}
+      if(commonDirty&&(dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty())){return false;}
       if(leavingMarkets&&!(await saveMarkets()))return false;
-      if(leavingFilters){for(const mod of [...dirtyModules])if(!(await saveModule(mod)))return false;if(commonDirty&&!(await applyCommonTfs()))return false;if(liquidationDirty&&!(await saveLiquidations()))return false;if(alphaDirty&&!(await saveAlpha()))return false;if(comboDirty&&!(await saveCombo()))return false;}
+      if(leavingFilters){for(const mod of [...dirtyModules])if(!(await saveModule(mod)))return false;if(commonDirty&&!(await applyCommonTfs()))return false;if(liquidationDirty&&!(await saveLiquidations()))return false;if(alphaDirty&&!(await saveAlpha()))return false;if(comboDirty&&!(await saveCombo()))return false;if(window.comboV3?.dirty()&&!(await window.comboV3.save()))return false;}
       return true;
     }
     if(choice!=='discard')return false;
     if(leavingMarkets&&savedExchangeSettings){exchangeSettings=JSON.parse(JSON.stringify(savedExchangeSettings));marketDirty=false;selectExchange(savedActiveExchange);}
-    if(leavingFilters){const previous=settingsReady;settingsReady=false;for(const mod of Object.keys(moduleControls))restoreModuleDraft(mod);settingsReady=previous;dirtyModules.clear();setLiquidationDraft(savedLiquidation);setAlphaDraft(savedAlpha);setComboDraft(savedCombo);syncCommonTfs();updateHomeProfile();}
+    if(leavingFilters){const previous=settingsReady;settingsReady=false;for(const mod of Object.keys(moduleControls))restoreModuleDraft(mod);settingsReady=previous;dirtyModules.clear();setLiquidationDraft(savedLiquidation);setAlphaDraft(savedAlpha);setComboDraft(savedCombo);window.comboV3?.discard();syncCommonTfs();updateHomeProfile();}
     return true;
   }
-  window.addEventListener('beforeunload',event=>{if(marketDirty||dirtyModules.size||commonDirty||liquidationDirty||alphaDirty||comboDirty){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(marketDirty||dirtyModules.size||commonDirty||liquidationDirty||alphaDirty||comboDirty||window.comboV3?.dirty()){event.preventDefault();event.returnValue='';}});
 
 
   async function copyRefLink() {
@@ -1100,7 +1281,16 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     } catch (error) {
       toggle.checked = !wanted;
       alert('Не удалось сохранить паузу уведомлений. Попробуйте ещё раз.');
-    } finally { toggle.disabled = false; }
+    } finally { toggle.disabled = false; updateHomeProfile(); }
+  }
+
+  async function resumePauseFromHome() {
+    const toggle=document.getElementById('pause-toggle');
+    const button=document.getElementById('home-pause-resume');
+    if(!toggle || toggle.disabled || !toggle.checked || scannerStatus?.system_paused === true)return;
+    if(button)button.disabled=true;
+    toggle.checked=false;
+    await savePauseState();
   }
 
   let activeFeedTf='All';
@@ -1110,6 +1300,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let feedTimezone='local';
   try{if(localStorage.getItem('scanny-event-timezone')==='utc')feedTimezone='utc';}catch(_){}
   const eventLabels={combo_estimated_cascade:['Возможный каскад и откуп','Possible cascade and reversal'],combo_fake_pump:['Фейк-памп','Fake pump'],combo_quiet_accumulation:['Тихий набор','Quiet accumulation'],combo_rsi_knife:['Ловля ножа по RSI','RSI knife catch'],combo_trend_shift:['Тренд-шифт','Trend shift'],combo_bollinger_breakout:['Взрыв Боллинджера','Bollinger breakout'],combo_mtf_divergence:['MTF-дивергенция 15m + 1h','MTF divergence 15m + 1h'],combo_passenger_flush:['Сброс пассажиров','Passenger flush'],combo_absorption:['Аномальная абсорбция','Unusual absorption'],combo_long_squeeze:['Топливо для лонг-сквиза','Long-squeeze setup'],combo_short_squeeze:['Топливо для шорт-сквиза','Short-squeeze setup'],combo_level_compression:['Поджатие к уровню','Level compression'],combo_safe_retest:['Безопасный ретест','Safe retest'],combo_true_breakout:['Истинный пробой','True breakout'],alpha_relative:['Расхождение с BTC','BTC decoupling'],alpha_sector:['Секторный поток','Sector flow'],liquidation_spike:['Всплеск ликвидаций','Liquidation spike'],ema_cross:['Пересечение EMA 20/50','EMA 20/50 cross'],macd_cross:['Пересечение MACD','MACD cross'],macd_divergence:['MACD-дивергенция','MACD divergence'],retest:['Ретест','Retest'],breakout:['Пробой','Breakout'],approach:['Подход','Approach'],volume_anomaly:['Объём','Volume'],liquidity_grab:['Свип','Liquidity sweep'],high_funding:['Фандинг','Funding'],oi_spike:['Открытый интерес','Open interest'],divergence:['RSI-дивергенция','RSI divergence'],rsi_divergence:['RSI-дивергенция','RSI divergence'],squeeze:['Сжатие','Squeeze'],momentum:['Импульс','Momentum']};
+  Object.assign(eventLabels,{
+    combo_volume_retest:['Идеальный ретест','Volume retest'],
+    combo_liquidity_reclaim:['Свип и возврат','Liquidity reclaim'],
+    combo_squeeze_breakout:['Сжатие и выход','Squeeze breakout'],
+    combo_level_multi_div:['Уровень и мульти-дивергенция','Level and multi-divergence'],
+    combo_sweep_multi_div:['Свип и мульти-дивергенция','Sweep and multi-divergence'],
+    combo_whale_entry:['Возможный крупный игрок','Possible whale entry'],
+    combo_trend_exhaustion:['Кульминация тренда','Trend exhaustion'],
+    combo_triple_confluence:['Тройное подтверждение','Triple confirmation'],
+    multi_divergence:['Мульти-дивергенция','Multi-divergence']
+  });
   function eventLabel(type){return eventLabels[type]?.[currentLanguage()==='ru'?0:1]||type;}
   function eventSymbol(symbol){const value=String(symbol||'');if(value.startsWith('SECTOR:')){const name=value.split(':')[1];return (currentLanguage()==='ru'?'Сектор ':'Sector ')+({MEME:'Meme',LAYER1:'Layer 1',DEFI:'DeFi',AI:'AI'}[name]||name);}return value.replace(':USDT','');}
   function setFeedTimezone(value){feedTimezone=value==='utc'?'utc':'local';try{localStorage.setItem('scanny-event-timezone',feedTimezone)}catch(_){}renderFeed();renderHomeEvents();updateHomeProfile();}
@@ -1226,6 +1427,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const selected=savedExchangeSettings||exchangeSettings;
     const enabled=supportedExchanges.filter(ex=>selected[ex].enabled).map(ex=>names[ex]);
     const toggle=document.getElementById('pause-toggle');
+    const globalPause=scannerStatus?.system_paused===true;
+    const personalPause=toggle?.checked===true;
+    const banner=document.getElementById('home-pause-banner');
+    const pauseLabel=document.getElementById('home-pause-label');
+    const maintenance=document.getElementById('home-pause-maintenance');
+    const resume=document.getElementById('home-pause-resume');
+    const isRu=currentLanguage()==='ru';
+    if(banner)banner.hidden=!(globalPause||personalPause);
+    if(pauseLabel)pauseLabel.textContent=isRu?'Уведомления на паузе':'Notifications paused';
+    if(maintenance){maintenance.hidden=!globalPause;maintenance.textContent=isRu?'Техработы':'Maintenance';}
+    if(resume){resume.hidden=globalPause||!personalPause;resume.disabled=!!toggle?.disabled;resume.textContent=isRu?'Включить':'Resume';}
     const node=document.getElementById('home-exchanges');if(node)node.textContent=(currentLanguage()==='ru'?'Биржи: ':'Exchanges: ')+(enabled.join(', ')||(currentLanguage()==='ru'?'не выбраны':'none'))+(toggle?.checked?(currentLanguage()==='ru'?' · уведомления на паузе':' · notifications paused'):'');
     const label=document.getElementById('home-status-label'),dot=document.getElementById('home-status-dot'),updated=document.getElementById('home-updated');
     const ru=currentLanguage()==='ru';
@@ -1236,6 +1448,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    loadFeatureAvailability();
     document.getElementById('event-timezone').value=feedTimezone;
     const filters = document.getElementById('tab-screeners');
     for (const eventName of ['change','input']) filters.addEventListener(eventName, event => {
@@ -1295,6 +1508,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         }
         
         if (tfData) {
+          setMultiDivergenceDraft(tfData._multi_div);
+          const v3score=tfData?._level_v3?.min_score;
+          document.getElementById('level-score-v3').value=Number.isInteger(v3score)&&v3score>=5&&v3score<=12?v3score:(Number.isInteger(s.min_level_weight)&&s.min_level_weight>=5&&s.min_level_weight<=12?s.min_level_weight:7);
+          updateLevelScoreV3(document.getElementById('level-score-v3').value);
           setLiquidationDraft(tfData._liquidation);
           setAlphaDraft(tfData._alpha);
           setComboDraft(tfData._combo);
@@ -1346,6 +1563,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }).catch(err => { console.error("Ошибка загрузки:", err); selectExchange(activeExchange); alert(!tg?.initData ? 'Откройте приложение кнопкой «📱 Приложение» рядом с полем ввода в чате с ботом. Старая кнопка на клавиатуре не поддерживает вход.' : 'Не удалось загрузить настройки. Закройте и откройте приложение ещё раз.'); });
   });
 </script>
+<script src="./combo-v3.js"></script>
+<link rel="stylesheet" href="./builder-ui.css">
+<script src="./builder-editor.js"></script>
+<script src="./builder-ui.js"></script>
 </body>
 </html>
 
