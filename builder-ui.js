@@ -7,6 +7,7 @@
   const status=byId('builder-status'), list=byId('builder-list'), count=byId('builder-count'), retry=byId('builder-retry'), create=byId('builder-create');
   const tools=byId('builder-tools'),toolsError=byId('builder-tools-error'),code=byId('builder-code'),importButton=byId('builder-import'),presets=byId('builder-presets');
   const triggerNames={approach:'Подход',breakout:'Пробой',retest:'Ретест',sweep:'Свип',volume:'Объём',oi:'Всплеск OI',multi_divergence:'Мульти-дивергенция'};
+  const dataNames={open_interest_value_usdt:'объём открытого интереса',candle_turnover_usdt:'оборот свечи',oi_change_pct:'изменение открытого интереса',funding_rate_pct:'фандинг',base_turnover_15m:'оборот свечи 15m',base_turnover_1h:'оборот свечи 1h',volume_spike_15m:'всплеск объёма 15m',oi_spike_usdt:'всплеск открытого интереса'};
   function conditionLabel(c){
     const tf=c.timeframe?' · '+c.timeframe.toUpperCase():'';
     switch(c.kind){
@@ -71,7 +72,7 @@
     const unavailable=record.availability?.unavailable;
     if(unavailable && Object.keys(unavailable).length){
       const note=document.createElement('p');note.className='builder-warning';
-      note.textContent='Нет данных для условий связки: '+Object.keys(unavailable).map(x=>x.toUpperCase()).join(', ')+'.';
+      note.textContent='Недоступно для связки: '+Object.entries(unavailable).map(([exchange,conditions])=>exchange.toUpperCase()+' — '+Object.keys(conditions).map(key=>dataNames[key]||'необходимые данные').join(', ')).join('; ')+'.';
       card.append(note);
     }
     if(record.availability?.limitations?.bingx){
