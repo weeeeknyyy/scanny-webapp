@@ -6,6 +6,25 @@
   const moduleTab=byId('filters-modules-tab'), builderTab=byId('filters-builder-tab');
   const status=byId('builder-status'), list=byId('builder-list'), count=byId('builder-count'), retry=byId('builder-retry'), create=byId('builder-create');
   const tools=byId('builder-tools'),toolsError=byId('builder-tools-error'),code=byId('builder-code'),importButton=byId('builder-import'),presets=byId('builder-presets');
+  const triggerNames={approach:'Подход',breakout:'Пробой',retest:'Ретест',sweep:'Свип',volume:'Объём',oi:'Всплеск OI',multi_divergence:'Мульти-дивергенция'};
+  function conditionLabel(c){
+    const tf=c.timeframe?' · '+c.timeframe.toUpperCase():'';
+    switch(c.kind){
+      case 'level_score':return 'Вес уровня ≥ '+c.minimum;
+      case 'stochastic':return 'Stochastic '+c.minimum+'–'+c.maximum+tf;
+      case 'rsi':return 'RSI '+c.minimum+'–'+c.maximum+tf;
+      case 'funding':return 'Фандинг '+c.minimum+'–'+c.maximum+'%'+tf;
+      case 'rsi_slope':return 'RSI '+(c.direction==='rising'?'растёт':'падает')+tf;
+      case 'multi_divergence':return 'Дивергенция ≥ '+c.divergence.quorum+tf;
+      case 'price_comparison':return 'Цена '+(c.side==='above'?'выше ':'ниже ')+c.indicator.toUpperCase()+tf;
+      case 'adx':return 'ADX '+(c.side==='above'?'> ':'< ')+c.value+tf;
+      case 'rvol':return 'RVOL ≥ '+c.minimum+'×'+tf;
+      case 'turnover':return 'Оборот ≥ '+Number(c.minimum).toLocaleString('ru-RU')+' USDT'+tf;
+      case 'candle_body':return 'Тело ≤ '+c.maximum_pct+'%'+tf;
+      case 'oi_change':return 'OI '+c.minimum_pct+'–'+c.maximum_pct+'%'+tf;
+      default:return 'Условие'+tf;
+    }
+  }
   let requestId=0;
   const base=window.location.hostname.includes('github.io')?'https://157.228.127.251.nip.io':'';
   async function request(path,method='GET',body){
@@ -33,6 +52,20 @@
     const details=document.createElement('p');
     details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+record.strategy.trigger.timeframe;
     card.append(details);
+    const tags=document.createElement('div');tags.className='builder-condition-tags';
+    const context=record.strategy.context;
+    const labels=[];
+    if(context){
+      const timeframe=context.timeframe.toUpperCase();
+      if(context.kind==='level')labels.push('Уровень ≥ '+context.min_score+' · '+timeframe);
+      else if(context.kind==='squeeze')labels.push('Сжатие · '+timeframe);
+      else labels.push('Цена '+(context.side==='above'?'выше ':'ниже ')+context.kind.toUpperCase()+' · '+timeframe);
+    }
+    const trigger=record.strategy.trigger;
+    labels.push((triggerNames[trigger.kind]||'Сигнал')+(trigger.divergence?' ≥ '+trigger.divergence.quorum:'')+' · '+trigger.timeframe.toUpperCase());
+    (record.strategy.conditions||[]).forEach(c=>labels.push(conditionLabel(c)));
+    labels.forEach(label=>{const tag=document.createElement('span');tag.textContent=label;tags.append(tag)});
+    card.append(tags);
     const state=document.createElement('p');state.className='builder-warning';
     state.textContent=record.execution_available?'Сохранена':'Сохранена · исполнение пока недоступно';card.append(state);
     const unavailable=record.availability?.unavailable;
@@ -140,3 +173,4 @@
   });
   window.scannyBuilder={showModules:()=>select(false)};
 })();
+
