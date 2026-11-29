@@ -17,6 +17,28 @@
     ['triple_confluence','Тройное подтверждение','Triple confirmation','Уровень, объём и подтверждение','Level, volume and confirmation'],
   ];
   const indicators=['rsi','macd_hist','stochastic','cci','mfi','obv','williams_r','ao'];
+  // Small, purpose-specific symbols use the same two-tone language as modules.
+  const iconPaths={
+    true_breakout:['M3 17h18 M5 14l5-5 3 3 6-7','M16 5h3v3'],
+    volume_retest:['M3 16h18 M4 7l5 6 4-5 5 5','M15 13h3v-3'],
+    liquidity_reclaim:['M3 7h18 M5 9l7 11 7-11','M9 12l3 4 3-4'],
+    squeeze_breakout:['M3 5c5 0 5 4 9 4s4-4 9-4 M3 19c5 0 5-4 9-4s4 4 9 4','M9 12h11 M17 9l3 3-3 3'],
+    level_multi_div:['M3 18h18 M4 12l5-4 5 4 5-6','M15 4l4 2-1 4'],
+    sweep_multi_div:['M3 7h18 M4 9l5 9 5-5 5-4','M14 13l3 1 2-3'],
+    whale_entry:['M4 18V9 M9 18V5 M14 18v-6 M19 18V3','M17 6l2-3 2 3'],
+    short_squeeze:['M4 19l4-4 4 1 7-10','M16 6h3v3'],
+    long_squeeze:['M4 5l4 4 4-1 7 10','M16 18h3v-3'],
+    estimated_cascade:['M4 6l4 10 4-5 3 7 5-8','M17 10h3v3'],
+    quiet_accumulation:['M3 13h4l2-1 3 1 3-1h6','M5 19h3 M10 17h3 M15 15h3'],
+    trend_exhaustion:['M4 18l4-5 4 1 5-9','M15 5h3v3 M18 15v4 M18 21h.01'],
+    triple_confluence:['M4 6h8 M4 12h8 M4 18h8','M15 12l3 3 4-7']
+  };
+  function icon(key){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('combo-v3-icon');
+    (iconPaths[key]||[]).forEach((d,i)=>{const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('class',i?'combo-icon-accent':'combo-icon-primary');svg.appendChild(path)});
+    return svg;
+  }
   const indicatorNames={rsi:'RSI',macd_hist:'MACD',stochastic:'Stochastic',cci:'CCI',mfi:'MFI',obv:'OBV',williams_r:'Williams %R',ao:'AO'};
   const features={true_breakout:'oi_candle_comparison_v3',estimated_cascade:'oi_candle_comparison_v3',whale_entry:'whale_entry',short_squeeze:'squeeze_fuel_v3',long_squeeze:'squeeze_fuel_v3',quiet_accumulation:'quiet_accumulation_v3',trend_exhaustion:'trend_exhaustion_v3'};
   const levelScores={true_breakout:5,volume_retest:5,level_multi_div:5,triple_confluence:8};
@@ -86,6 +108,7 @@
     timeframeButtons();const grid=el('combo-v3-grid');grid.replaceChildren();
     for(const [key,name,en,description,enDescription] of definitions){
       const card=node('article',undefined,'combo-v3-card');card.dataset.combo=key;
+      card.appendChild(icon(key));
       const header=node('b',text(name,en)),descriptionNode=node('p',text(description,enDescription));
       const label=node('label',text('Включить','Enable'));const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=draft[key+'_enabled'];
       const state=availability(features[key]);if(state){toggle.disabled=!state.enabled;if(state.note){const note=node('p',state.note,'combo-v3-status');note.id='combo-v3-status-'+key;toggle.setAttribute('aria-describedby',note.id);card.append(header,descriptionNode,note);}else card.append(header,descriptionNode);}
@@ -126,3 +149,4 @@
     el('combo-v3-save').addEventListener('click',save);el('combo-v3-retry').addEventListener('click',load);load();
   });
 })();
+
