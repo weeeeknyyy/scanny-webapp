@@ -262,6 +262,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <div>
       <div class="flex justify-between items-center mb-1 text-xs"><span class="text-gray-300">Минимальный вес уровня</span><span id="level-score-v3-val" class="font-mono font-bold text-purple-300">7 / 12</span></div>
       <input type="range" min="5" max="12" step="1" value="7" id="level-score-v3" oninput="updateLevelScoreV3(this.value)" class="w-full slider-purple" aria-label="Минимальный вес уровня">
+      <details class="signal-explanation"><summary data-ui="level_volume_help">Как учитывается объём?</summary><p data-ui="level_volume_note">Объёмный балл начисляется, если на двух из трёх последних касаний объём не меньше 1,8× среднего за предыдущие 20 свечей. Профиль объёма по ценам не используется.</p></details>
     </div>
     <div>
       <div class="flex justify-between items-center mb-1 text-xs"><label for="level-approach-distance" class="text-gray-300" data-ui="approach_distance">Расстояние подхода</label><span id="level-approach-distance-val" class="font-mono font-bold text-purple-300">0.25%</span></div>
@@ -580,6 +581,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   Object.assign(uiCopy.ru,{approach_distance:'Расстояние подхода',multi_div_title:'Мульти-дивергенция',multi_div_config:'Настроить индикаторы',multi_div_help:'Сигнал появится, когда выбранное число индикаторов подтвердит расхождение.',multi_div_quorum:'Минимум совпадений',v3_starter:'1 биржа · все ТФ от 15m · отдельные модули',v3_trader:'1 биржа · 13 комбо · статистика · графики',v3_pro:'4 биржи одновременно · конструктор · бэктестер · ИИ-анализ'});
   Object.assign(uiCopy.en,{approach_distance:'Approach distance',multi_div_title:'Multi-divergence',multi_div_config:'Choose indicators',multi_div_help:'A signal appears when the selected number of indicators confirms a divergence.',multi_div_quorum:'Minimum matches',v3_starter:'1 exchange · timeframes from 15m · individual modules',v3_trader:'1 exchange · 13 combos · statistics · charts',v3_pro:'4 exchanges at once · builder · backtester · AI analysis'});
   function currentLanguage(){return document.getElementById('lang-toggle')?.checked?'ru':'en';}
+  Object.assign(uiCopy.ru,{level_volume_help:'Как учитывается объём?',level_volume_note:'Объёмный балл начисляется, если на двух из трёх последних касаний объём не меньше 1,8× среднего за предыдущие 20 свечей. Профиль объёма по ценам не используется.'});
+  Object.assign(uiCopy.en,{level_volume_help:'How is volume scored?',level_volume_note:'The volume point requires at least two of the last three touches to have volume at least 1.8× the previous 20-candle average. Volume profile by price is not used.'});
   function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
