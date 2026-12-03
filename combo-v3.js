@@ -27,9 +27,9 @@
     sweep_multi_div:[['p','M10 24C16 24 20 51 30 51S42 34 47 30'],['a','M23 20C35 22 42 18 52 11']],
     whale_entry:[['p','M32 8A24 24 0 1 0 32 56A24 24 0 1 0 32 8 M32 17A15 15 0 1 0 32 47A15 15 0 1 0 32 17'],['a','M32 44V19']],
     short_squeeze:[['p','M13 51L25 44 13 37 25 30 13 23'],['a','M39 53V12 M30 21L39 12 48 21']],
-    long_squeeze:[['p','M25 10A20 20 0 1 0 25 50 M17 22L34 39 M19 20H19 M33 41H33'],['a','M47 13C57 20 57 39 47 49 M40 43L47 50 54 43']],
+    long_squeeze:[['p','M25 10A20 20 0 1 0 25 50 M17 22L34 39 M19 20h.1 M33 41h.1'],['a','M47 13C57 20 57 39 47 49 M40 43L47 50 54 43']],
     estimated_cascade:[['p','M13 12V48'],['a','M24 32L37 50 54 14']],
-    quiet_accumulation:[['p','M18 16H46C53 16 57 21 57 28V39C57 46 53 50 46 50H18C11 50 7 46 7 39V28C7 21 11 16 18 16Z'],['a','M22 33H22 M32 33H32 M42 33H42']],
+    quiet_accumulation:[['p','M18 16H46C53 16 57 21 57 28V39C57 46 53 50 46 50H18C11 50 7 46 7 39V28C7 21 11 16 18 16Z'],['a','M22 33h.1 M32 33h.1 M42 33h.1']],
     trend_exhaustion:[['p','M10 52C22 51 28 45 34 31S42 17 50 17'],['a','M38 10H55']],
     triple_confluence:[['p','M9 33L23 19 37 33 23 47Z M27 33L41 19 55 33 41 47Z'],['a','M23 33L32 24 41 33 32 42Z']]
   };
@@ -41,7 +41,8 @@
     svg.style.width='44px';svg.style.height='44px';
     for(const [name,top,bottom] of [['p','#d9b8ff','#6731ba'],['a','#ffe5a1','#ec7905']]){
       const gradient=document.createElementNS(ns,'linearGradient');gradient.id=id+'-'+name;
-      gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y2','1');
+      gradient.setAttribute('gradientUnits','userSpaceOnUse');
+      gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y2','64');
       for(const [offset,color] of [['0%',top],['100%',bottom]]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.appendChild(stop);}
       defs.appendChild(gradient);
     }
