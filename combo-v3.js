@@ -62,6 +62,21 @@
     return svg;
   }
   const indicatorNames={rsi:'RSI',macd_hist:'MACD',stochastic:'Stochastic',cci:'CCI',mfi:'MFI',obv:'OBV',williams_r:'Williams %R',ao:'AO'};
+  const explanations={
+    true_breakout:['Тело свечи пробивает уровень, объём не ниже 3,5× среднего, OI растёт минимум на 4%.','A candle body crosses a level, volume is at least 3.5× average and OI rises at least 4%.'],
+    volume_retest:['Возврат к пробитому уровню с отбойной тенью и объёмом от 2,5× среднего.','A retest of a broken level with a rejection wick and volume at least 2.5× average.'],
+    liquidity_reclaim:['Цена прокалывает экстремум 32 свечей и возвращается; тень занимает не менее 55% свечи, объём от 3× среднего.','Price sweeps a 32-candle extreme and returns; the wick is at least 55% of the candle and volume at least 3× average.'],
+    squeeze_breakout:['Сжатие не менее шести свечей и выход телом за полосу Боллинджера при объёме от 3,5× среднего.','At least six squeeze candles, then a body breakout beyond a Bollinger band on volume at least 3.5× average.'],
+    level_multi_div:['Цена близка к уровню, а выбранное число индикаторов подтверждает дивергенцию.','Price is close to a level and the selected number of indicators confirms divergence.'],
+    sweep_multi_div:['Цена прокалывает экстремум 32 свечей одновременно с подтверждённой мульти-дивергенцией.','Price sweeps a 32-candle extreme alongside confirmed multi-divergence.'],
+    whale_entry:['На 15m OI в USDT растёт от 6,5%, объём от 4× среднего, подтверждённый оборот от 1 млн USDT. Это косвенный признак, не доказательство крупной сделки.','On 15m, USDT OI rises at least 6.5%, volume at least 4× average and verified turnover at least 1m USDT. This is an indirect indication, not proof of a large trade.'],
+    short_squeeze:['Фандинг не выше −0,05%, OI растёт от 5%, цена пробивает локальный максимум или поджимается к сопротивлению.','Funding is at most −0.05%, OI rises at least 5%, and price breaks a local high or compresses toward resistance.'],
+    long_squeeze:['Фандинг не ниже +0,05%, OI растёт от 5%, цена закрывается ниже локальной поддержки.','Funding is at least +0.05%, OI rises at least 5%, and price closes below local support.'],
+    estimated_cascade:['На 15m цена резко меняется, OI снижается, объём повышен и появляется отбойная тень. Это оценка, не подтверждение ликвидаций.','On 15m, a sharp price move, falling OI, elevated volume and a rejection wick indicate a possible cascade. This is an estimate, not confirmed liquidations.'],
+    quiet_accumulation:['За два часа цена меняется менее чем на 0,8%, OI растёт от 8% с последовательным ростом замеров, фандинг нейтрален.','Over two hours, price changes less than 0.8%, OI rises at least 8% through consecutive increases, and funding is neutral.'],
+    trend_exhaustion:['На 4h цена отклоняется от EMA-50 от 8%, RSI выходит за 78 или 22, объём достигает 4× среднего.','On 4h, price deviates at least 8% from EMA-50, RSI exceeds 78 or falls below 22, and volume reaches 4× average.'],
+    triple_confluence:['Сильный уровень и объём от 3× среднего подтверждаются мульти-дивергенцией или экстремальным фандингом.','A strong level and volume at least 3× average are confirmed by multi-divergence or extreme funding.']
+  };
   const features={true_breakout:'oi_candle_comparison_v3',estimated_cascade:'oi_candle_comparison_v3',whale_entry:'whale_entry',short_squeeze:'squeeze_fuel_v3',long_squeeze:'squeeze_fuel_v3',quiet_accumulation:'quiet_accumulation_v3',trend_exhaustion:'trend_exhaustion_v3'};
   const levelScores={true_breakout:5,volume_retest:5,level_multi_div:5,triple_confluence:8};
   const divCombos=new Set(['level_multi_div','sweep_multi_div','triple_confluence']);
@@ -96,8 +111,10 @@
     }
   }
   function controls(card,key){
-    if(!(key in levelScores)&&!divCombos.has(key))return;
-    const details=node('details'),summary=node('summary',text('Параметры','Parameters'));details.appendChild(summary);
+    const configurable=key in levelScores||divCombos.has(key);
+    const details=node('details'),summary=node('summary',configurable?text('Подробнее и настройки','Details and settings'):text('Подробнее','Details'));
+    details.appendChild(summary);
+    const explanation=explanations[key];if(explanation)details.appendChild(node('p',text(...explanation),'combo-v3-explanation'));
     if(key in levelScores){
       const label=node('label',text('Мин. вес уровня: ','Min. level score: '));
       const select=document.createElement('select');select.setAttribute('aria-label',text('Минимальный вес уровня','Minimum level score'));
@@ -121,7 +138,7 @@
         row.append(input,document.createTextNode(indicatorNames[name]));pool.appendChild(row);
       }details.appendChild(pool);
     }
-    card.appendChild(details);
+    card.appendChild(details);return details;
   }
   function render(){
     if(!draft)return;
@@ -141,7 +158,12 @@
         const extra=availability('triple_funding_v3');
         if(extra?.note)card.appendChild(node('p',text('Фандинг: ','Funding: ')+extra.note,'combo-v3-status'));
       }
-      controls(card,key);grid.appendChild(card);
+      const details=controls(card,key);
+      card.addEventListener('click',event=>{
+        if(event.target.closest('button,input,select,label,summary,details,a'))return;
+        details.open=!details.open;
+      });
+      grid.appendChild(card);
     }
     el('combo-v3-save').disabled=saving;
   }
