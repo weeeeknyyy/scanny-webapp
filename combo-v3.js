@@ -17,26 +17,47 @@
     ['triple_confluence','Тройное подтверждение','Triple confirmation','Уровень, объём и подтверждение','Level, volume and confirmation'],
   ];
   const indicators=['rsi','macd_hist','stochastic','cci','mfi','obv','williams_r','ao'];
-  // Small, purpose-specific symbols use the same two-tone language as modules.
+  // Rounded layered strokes give each signal the same dimensional material.
   const iconPaths={
-    true_breakout:['M3 17h18 M5 14l5-5 3 3 6-7','M16 5h3v3'],
-    volume_retest:['M3 16h18 M4 7l5 6 4-5 5 5','M15 13h3v-3'],
-    liquidity_reclaim:['M3 7h18 M5 9l7 11 7-11','M9 12l3 4 3-4'],
-    squeeze_breakout:['M3 5c5 0 5 4 9 4s4-4 9-4 M3 19c5 0 5-4 9-4s4 4 9 4','M9 12h11 M17 9l3 3-3 3'],
-    level_multi_div:['M3 18h18 M4 12l5-4 5 4 5-6','M15 4l4 2-1 4'],
-    sweep_multi_div:['M3 7h18 M4 9l5 9 5-5 5-4','M14 13l3 1 2-3'],
-    whale_entry:['M4 18V9 M9 18V5 M14 18v-6 M19 18V3','M17 6l2-3 2 3'],
-    short_squeeze:['M4 19l4-4 4 1 7-10','M16 6h3v3'],
-    long_squeeze:['M4 5l4 4 4-1 7 10','M16 18h3v-3'],
-    estimated_cascade:['M4 6l4 10 4-5 3 7 5-8','M17 10h3v3'],
-    quiet_accumulation:['M3 13h4l2-1 3 1 3-1h6','M5 19h3 M10 17h3 M15 15h3'],
-    trend_exhaustion:['M4 18l4-5 4 1 5-9','M15 5h3v3 M18 15v4 M18 21h.01'],
-    triple_confluence:['M4 6h8 M4 12h8 M4 18h8','M15 12l3 3 4-7']
+    true_breakout:[['p','M9 39H55'],['a','M32 53V12 M22 22L32 12 42 22']],
+    volume_retest:[['p','M8 49H56 M9 18C18 18 22 39 32 39S43 20 54 20'],['a','M32 44V33']],
+    liquidity_reclaim:[['p','M8 30H56 M13 18C19 19 20 49 31 49S42 34 48 24'],['a','M43 25L49 18 55 24']],
+    squeeze_breakout:[['p','M8 12C19 12 22 24 32 27 M8 52C19 52 22 40 32 37'],['a','M32 50V13 M22 23L32 13 42 23']],
+    level_multi_div:[['p','M8 52H56 M12 28L48 38'],['a','M12 38L49 20']],
+    sweep_multi_div:[['p','M10 24C16 24 20 51 30 51S42 34 47 30'],['a','M23 20C35 22 42 18 52 11']],
+    whale_entry:[['p','M32 8A24 24 0 1 0 32 56A24 24 0 1 0 32 8 M32 17A15 15 0 1 0 32 47A15 15 0 1 0 32 17'],['a','M32 44V19']],
+    short_squeeze:[['p','M13 51L25 44 13 37 25 30 13 23'],['a','M39 53V12 M30 21L39 12 48 21']],
+    long_squeeze:[['p','M25 10A20 20 0 1 0 25 50 M17 22L34 39 M19 20H19 M33 41H33'],['a','M47 13C57 20 57 39 47 49 M40 43L47 50 54 43']],
+    estimated_cascade:[['p','M13 12V48'],['a','M24 32L37 50 54 14']],
+    quiet_accumulation:[['p','M18 16H46C53 16 57 21 57 28V39C57 46 53 50 46 50H18C11 50 7 46 7 39V28C7 21 11 16 18 16Z'],['a','M22 33H22 M32 33H32 M42 33H42']],
+    trend_exhaustion:[['p','M10 52C22 51 28 45 34 31S42 17 50 17'],['a','M38 10H55']],
+    triple_confluence:[['p','M9 33L23 19 37 33 23 47Z M27 33L41 19 55 33 41 47Z'],['a','M23 33L32 24 41 33 32 42Z']]
   };
+  let iconSerial=0;
   function icon(key){
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('combo-v3-icon');
-    (iconPaths[key]||[]).forEach((d,i)=>{const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('class',i?'combo-icon-accent':'combo-icon-primary');svg.appendChild(path)});
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+    const id='combo-material-'+(++iconSerial),defs=document.createElementNS(ns,'defs');
+    svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('combo-v3-icon');
+    svg.style.width='44px';svg.style.height='44px';
+    for(const [name,top,bottom] of [['p','#d9b8ff','#6731ba'],['a','#ffe5a1','#ec7905']]){
+      const gradient=document.createElementNS(ns,'linearGradient');gradient.id=id+'-'+name;
+      gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y2','1');
+      for(const [offset,color] of [['0%',top],['100%',bottom]]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.appendChild(stop);}
+      defs.appendChild(gradient);
+    }
+    svg.appendChild(defs);
+    for(const [material,d] of iconPaths[key]||[]){
+      for(const layer of ['shadow','body','shine']){
+        const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');
+        path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+        path.setAttribute('stroke',layer==='shadow'?'#271237':layer==='shine'?'#fff':`url(#${id}-${material})`);
+        path.setAttribute('stroke-width',layer==='shadow'?'9':layer==='body'?'7':'1.8');
+        if(layer==='shadow')path.setAttribute('transform','translate(0 2)');
+        if(layer==='shine'){path.setAttribute('opacity',material==='a'?'.38':'.27');path.setAttribute('transform','translate(0 -1.2)');}
+        if(layer==='body'&&material==='a')path.style.filter='drop-shadow(0 0 4px rgba(245,158,11,.5))';
+        svg.appendChild(path);
+      }
+    }
     return svg;
   }
   const indicatorNames={rsi:'RSI',macd_hist:'MACD',stochastic:'Stochastic',cci:'CCI',mfi:'MFI',obv:'OBV',williams_r:'Williams %R',ao:'AO'};
