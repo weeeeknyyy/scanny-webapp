@@ -439,17 +439,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     <label class="screen-note" for="liquidation-min" data-ui="liquidation_min">Минимальная сумма за 15 минут, USDT</label><input id="liquidation-min" type="number" min="0" max="1000000000000" step="100" value="10000" oninput="liquidationDirty=true" class="coin-tools">
     <p id="liquidation-error" class="field-error" role="status"></p><button type="button" id="save-liquidation-btn" class="secondary-save" onclick="saveLiquidations()" data-ui="save">Сохранить</button>
   </div></details>
-  <details class="filter-module"><summary><span data-ui="alpha_title">Альфа-радар</span></summary><div class="filter-content">
-    <p class="screen-note" data-ui="alpha_intro">Расхождение с BTC по одной закрытой свече и синхронное движение монет сектора на выбранной бирже.</p>
-    <div id="alpha-tfs" class="tf-pills"><button type="button" data-tf="15m" onclick="toggleAlphaTf('15m')">15m</button><button type="button" data-tf="30m" onclick="toggleAlphaTf('30m')">30m</button><button type="button" data-tf="1h" onclick="toggleAlphaTf('1h')">1h</button><button type="button" data-tf="2h" onclick="toggleAlphaTf('2h')">2h</button><button type="button" data-tf="4h" onclick="toggleAlphaTf('4h')">4h</button></div>
-    <label class="flex items-center justify-between p-2 text-xs"><span data-ui="alpha_relative">Расхождение с BTC</span><input id="alpha-relative" type="checkbox" onchange="alphaDirty=true"></label>
-    <label class="screen-note" for="alpha-pp" data-ui="alpha_min_diff">Минимальная разница, п.п.</label><input id="alpha-pp" type="number" min="0" max="10000" step="0.1" value="2" oninput="alphaDirty=true">
-    <label class="flex items-center justify-between p-2 text-xs"><span data-ui="alpha_sector">Секторный поток</span><input id="alpha-sector" type="checkbox" onchange="alphaDirty=true"></label>
-    <label class="screen-note" for="alpha-pct" data-ui="alpha_min_pct">Минимальная доля монет, %</label><input id="alpha-pct" type="number" min="1" max="100" step="1" value="60" oninput="alphaDirty=true">
-    <label class="screen-note" for="alpha-volume" data-ui="alpha_min_volume">Объём относительно среднего, ×</label><input id="alpha-volume" type="number" min="0.01" max="1000" step="0.1" value="1.5" oninput="alphaDirty=true">
-    <p class="screen-note" data-ui="alpha_note">Сектор: минимум 3 монеты и 80% доступных данных. Объём в USDT оценён по цене закрытия. Состав категорий основан на текущих списках Scanny.</p>
-    <p id="alpha-error" class="field-error" role="status"></p><button type="button" id="save-alpha-btn" class="secondary-save" onclick="saveAlpha()" data-ui="save">Сохранить</button>
-  </div></details>
   <section class="combo-v3-section" id="combo-v3-section" aria-labelledby="combo-v3-heading"><h3 id="combo-v3-heading" data-ui="combo_title">Комбо-сигналы</h3><div class="filter-content">
     <p class="screen-note" id="combo-v3-intro">Комбинации условий на закрытой свече.</p>
     <div id="combo-v3-timeframes" class="tf-pills" aria-label="Таймфреймы комбо"></div>
@@ -1084,7 +1073,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   const savedModuleDrafts={};
   let commonDirty=false;
   let liquidationDirty=false;
-  let alphaDirty=false;
   let comboDirty=false;
   let comboTfs=new Set(['15m','30m','1h','2h','4h']);
   let savedCombo={timeframes:[...comboTfs],true_breakout_enabled:false,safe_retest_enabled:false,level_compression_enabled:false,short_squeeze_enabled:false,long_squeeze_enabled:false,absorption_enabled:false,passenger_flush_enabled:false,mtf_divergence_enabled:false,bollinger_breakout_enabled:false,trend_shift_enabled:false,rsi_knife_enabled:false,quiet_accumulation_enabled:false,fake_pump_enabled:false,estimated_cascade_enabled:false,whale_entry_enabled:false};
@@ -1093,13 +1081,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   function setComboDraft(value){const v=value&&typeof value==='object'?value:savedCombo;savedCombo={timeframes:normalizeModuleTimeframes(v.timeframes||savedCombo.timeframes),true_breakout_enabled:v.true_breakout_enabled===true,safe_retest_enabled:v.safe_retest_enabled===true,level_compression_enabled:v.level_compression_enabled===true,short_squeeze_enabled:v.short_squeeze_enabled===true,long_squeeze_enabled:v.long_squeeze_enabled===true,absorption_enabled:v.absorption_enabled===true,passenger_flush_enabled:v.passenger_flush_enabled===true,mtf_divergence_enabled:v.mtf_divergence_enabled===true,bollinger_breakout_enabled:v.bollinger_breakout_enabled===true,trend_shift_enabled:v.trend_shift_enabled===true,rsi_knife_enabled:v.rsi_knife_enabled===true,quiet_accumulation_enabled:v.quiet_accumulation_enabled===true,fake_pump_enabled:v.fake_pump_enabled===true,estimated_cascade_enabled:v.estimated_cascade_enabled===true,whale_entry_enabled:v.whale_entry_enabled===true};comboTfs=new Set(savedCombo.timeframes);document.getElementById('combo-breakout').checked=savedCombo.true_breakout_enabled;document.getElementById('combo-retest').checked=savedCombo.safe_retest_enabled;document.getElementById('combo-compression').checked=savedCombo.level_compression_enabled;document.getElementById('combo-short-squeeze').checked=savedCombo.short_squeeze_enabled;document.getElementById('combo-long-squeeze').checked=savedCombo.long_squeeze_enabled;document.getElementById('combo-absorption').checked=savedCombo.absorption_enabled;document.getElementById('combo-flush').checked=savedCombo.passenger_flush_enabled;document.getElementById('combo-mtf').checked=savedCombo.mtf_divergence_enabled;document.getElementById('combo-bb').checked=savedCombo.bollinger_breakout_enabled;document.getElementById('combo-trend').checked=savedCombo.trend_shift_enabled;document.getElementById('combo-knife').checked=savedCombo.rsi_knife_enabled;document.getElementById('combo-quiet').checked=savedCombo.quiet_accumulation_enabled;document.getElementById('combo-fake').checked=savedCombo.fake_pump_enabled;document.getElementById('combo-cascade').checked=savedCombo.estimated_cascade_enabled;document.getElementById('combo-whale').checked=savedCombo.whale_entry_enabled;comboDirty=false;renderComboTfs();}
   function comboDraft(){return {timeframes:[...comboTfs],true_breakout_enabled:document.getElementById('combo-breakout').checked,safe_retest_enabled:document.getElementById('combo-retest').checked,level_compression_enabled:document.getElementById('combo-compression').checked,short_squeeze_enabled:document.getElementById('combo-short-squeeze').checked,long_squeeze_enabled:document.getElementById('combo-long-squeeze').checked,absorption_enabled:document.getElementById('combo-absorption').checked,passenger_flush_enabled:document.getElementById('combo-flush').checked,mtf_divergence_enabled:document.getElementById('combo-mtf').checked,bollinger_breakout_enabled:document.getElementById('combo-bb').checked,trend_shift_enabled:document.getElementById('combo-trend').checked,rsi_knife_enabled:document.getElementById('combo-knife').checked,quiet_accumulation_enabled:document.getElementById('combo-quiet').checked,fake_pump_enabled:document.getElementById('combo-fake').checked,estimated_cascade_enabled:document.getElementById('combo-cascade').checked,whale_entry_enabled:document.getElementById('combo-whale').checked};}
   async function saveCombo(){const button=document.getElementById('save-combo-btn'),error=document.getElementById('combo-error'),draft=comboDraft();error.textContent='';if(!draft.timeframes.length){error.textContent='Выберите таймфрейм.';return false;}button.disabled=true;try{await postSettings('/api/settings/combo',draft);savedCombo=JSON.parse(JSON.stringify(draft));comboDirty=JSON.stringify(comboDraft())!==JSON.stringify(draft);markSaved(button);return true;}catch(_){error.textContent='Не удалось сохранить. Попробуйте ещё раз.';button.disabled=false;return false;}}
-  let alphaTfs=new Set(['15m','30m','1h','2h','4h']);
-  let savedAlpha={timeframes:[...alphaTfs],relative_enabled:false,sector_enabled:false,relative_pp:2,sector_participation_pct:60,sector_volume_multiple:1.5};
-  function renderAlphaTfs(){document.querySelectorAll('#alpha-tfs [data-tf]').forEach(b=>{b.className='tf-pill'+(alphaTfs.has(b.dataset.tf)?' is-active':'');b.setAttribute('aria-pressed',String(alphaTfs.has(b.dataset.tf)));});}
-  function toggleAlphaTf(tf){if(alphaTfs.has(tf)){if(alphaTfs.size>1)alphaTfs.delete(tf)}else alphaTfs.add(tf);alphaDirty=true;renderAlphaTfs();}
-  function setAlphaDraft(value){const v=value&&typeof value==='object'?value:savedAlpha;savedAlpha={timeframes:normalizeModuleTimeframes(v.timeframes||savedAlpha.timeframes),relative_enabled:v.relative_enabled===true,sector_enabled:v.sector_enabled===true,relative_pp:Number.isFinite(Number(v.relative_pp))?Number(v.relative_pp):2,sector_participation_pct:Number.isFinite(Number(v.sector_participation_pct))?Number(v.sector_participation_pct):60,sector_volume_multiple:Number.isFinite(Number(v.sector_volume_multiple))?Number(v.sector_volume_multiple):1.5};alphaTfs=new Set(savedAlpha.timeframes);document.getElementById('alpha-relative').checked=savedAlpha.relative_enabled;document.getElementById('alpha-sector').checked=savedAlpha.sector_enabled;document.getElementById('alpha-pp').value=savedAlpha.relative_pp;document.getElementById('alpha-pct').value=savedAlpha.sector_participation_pct;document.getElementById('alpha-volume').value=savedAlpha.sector_volume_multiple;alphaDirty=false;renderAlphaTfs();}
-  function alphaDraft(){return {timeframes:[...alphaTfs],relative_enabled:document.getElementById('alpha-relative').checked,sector_enabled:document.getElementById('alpha-sector').checked,relative_pp:Number(document.getElementById('alpha-pp').value),sector_participation_pct:Number(document.getElementById('alpha-pct').value),sector_volume_multiple:Number(document.getElementById('alpha-volume').value)};}
-  async function saveAlpha(){const button=document.getElementById('save-alpha-btn'),error=document.getElementById('alpha-error'),draft=alphaDraft();error.textContent='';const empty=['alpha-pp','alpha-pct','alpha-volume'].some(id=>document.getElementById(id).value.trim()==='');if(empty||!draft.timeframes.length||![draft.relative_pp,draft.sector_participation_pct,draft.sector_volume_multiple].every(Number.isFinite)||draft.relative_pp<0||draft.relative_pp>10000||draft.sector_participation_pct<=0||draft.sector_participation_pct>100||draft.sector_volume_multiple<=0||draft.sector_volume_multiple>1000){error.textContent='Проверьте значения и выберите таймфрейм.';return false;}button.disabled=true;try{await postSettings('/api/settings/alpha',draft);savedAlpha=JSON.parse(JSON.stringify(draft));alphaDirty=JSON.stringify(alphaDraft())!==JSON.stringify(draft);markSaved(button);return true;}catch(_){error.textContent='Не удалось сохранить. Попробуйте ещё раз.';button.disabled=false;return false;}}
   let savedLiquidation={enabled:false,min_usdt:10000};
   function setLiquidationDraft(value){savedLiquidation={enabled:value?.enabled===true,min_usdt:Number.isFinite(Number(value?.min_usdt))?Number(value.min_usdt):10000};document.getElementById('liquidation-enabled').checked=savedLiquidation.enabled;document.getElementById('liquidation-min').value=savedLiquidation.min_usdt;liquidationDirty=false;}
   async function saveLiquidations(){
@@ -1192,12 +1173,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   async function applyCommonTfs(){
     const error=document.getElementById('common-error'),button=document.getElementById('common-save-btn');error.textContent='';
     if(!commonTfs.size){error.textContent='Выберите хотя бы один таймфрейм.';return false;}
-    if((dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty()) && !window.confirm('Индивидуальные изменения таймфреймов будут заменены общим выбором. Продолжить?'))return false;
+    if((dirtyModules.size||comboDirty||window.comboV3?.dirty()) && !window.confirm('Индивидуальные изменения таймфреймов будут заменены общим выбором. Продолжить?'))return false;
     const chosen=Array.from(commonTfs);button.disabled=true;
     try{
       await postSettings('/api/settings/timeframes',{timeframes:chosen});
       for(const mod of Object.keys(moduleControls)){moduleTfs[mod]=new Set(chosen);updateModuleTfPills(mod);}
-      alphaTfs=new Set(chosen);savedAlpha.timeframes=[...chosen];renderAlphaTfs();
       comboTfs=new Set(chosen);savedCombo.timeframes=[...chosen];renderComboTfs();
       window.comboV3?.applyCommon(chosen);
       for(const mod of Object.keys(moduleControls)){
@@ -1230,29 +1210,29 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   async function resolveUnsavedChanges(target){
     const markets=document.getElementById('tab-quotes'),filters=document.getElementById('tab-screeners');
     const leavingMarkets=markets && !markets.classList.contains('hidden') && target!=='quotes' && marketDirty;
-    const leavingFilters=filters && !filters.classList.contains('hidden') && target!=='screeners' && (dirtyModules.size>0||commonDirty||liquidationDirty||alphaDirty||comboDirty||window.comboV3?.dirty());
+    const leavingFilters=filters && !filters.classList.contains('hidden') && target!=='screeners' && (dirtyModules.size>0||commonDirty||liquidationDirty||comboDirty||window.comboV3?.dirty());
     if(!leavingMarkets&&!leavingFilters)return true;
     const dialog=document.getElementById('unsaved-dialog');
     let choice;
     if(!dialog || typeof dialog.showModal!=='function')choice=window.confirm('Есть несохранённые изменения. Отменить их и перейти?')?'discard':'stay';
     else {
       const description=document.getElementById('unsaved-description');
-      description.textContent=commonDirty&&(dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty())?'Сначала сохраните модули и отдельно примените общий выбор, либо отмените изменения.':'Сохранить изменения перед переходом?';
+      description.textContent=commonDirty&&(dirtyModules.size||comboDirty||window.comboV3?.dirty())?'Сначала сохраните модули и отдельно примените общий выбор, либо отмените изменения.':'Сохранить изменения перед переходом?';
       choice=await new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true});dialog.showModal();});
     }
     if(choice==='stay'||!choice)return false;
     if(choice==='save'){
-      if(commonDirty&&(dirtyModules.size||alphaDirty||comboDirty||window.comboV3?.dirty())){return false;}
+      if(commonDirty&&(dirtyModules.size||comboDirty||window.comboV3?.dirty())){return false;}
       if(leavingMarkets&&!(await saveMarkets()))return false;
-      if(leavingFilters){for(const mod of [...dirtyModules])if(!(await saveModule(mod)))return false;if(commonDirty&&!(await applyCommonTfs()))return false;if(liquidationDirty&&!(await saveLiquidations()))return false;if(alphaDirty&&!(await saveAlpha()))return false;if(comboDirty&&!(await saveCombo()))return false;if(window.comboV3?.dirty()&&!(await window.comboV3.save()))return false;}
+      if(leavingFilters){for(const mod of [...dirtyModules])if(!(await saveModule(mod)))return false;if(commonDirty&&!(await applyCommonTfs()))return false;if(liquidationDirty&&!(await saveLiquidations()))return false;if(comboDirty&&!(await saveCombo()))return false;if(window.comboV3?.dirty()&&!(await window.comboV3.save()))return false;}
       return true;
     }
     if(choice!=='discard')return false;
     if(leavingMarkets&&savedExchangeSettings){exchangeSettings=JSON.parse(JSON.stringify(savedExchangeSettings));marketDirty=false;selectExchange(savedActiveExchange);}
-    if(leavingFilters){const previous=settingsReady;settingsReady=false;for(const mod of Object.keys(moduleControls))restoreModuleDraft(mod);settingsReady=previous;dirtyModules.clear();setLiquidationDraft(savedLiquidation);setAlphaDraft(savedAlpha);setComboDraft(savedCombo);window.comboV3?.discard();syncCommonTfs();updateHomeProfile();}
+    if(leavingFilters){const previous=settingsReady;settingsReady=false;for(const mod of Object.keys(moduleControls))restoreModuleDraft(mod);settingsReady=previous;dirtyModules.clear();setLiquidationDraft(savedLiquidation);setComboDraft(savedCombo);window.comboV3?.discard();syncCommonTfs();updateHomeProfile();}
     return true;
   }
-  window.addEventListener('beforeunload',event=>{if(marketDirty||dirtyModules.size||commonDirty||liquidationDirty||alphaDirty||comboDirty||window.comboV3?.dirty()){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(marketDirty||dirtyModules.size||commonDirty||liquidationDirty||comboDirty||window.comboV3?.dirty()){event.preventDefault();event.returnValue='';}});
 
 
   async function copyRefLink() {
@@ -1640,7 +1620,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
           document.getElementById('level-approach-distance').value=Number.isFinite(approachDistance)&&approachDistance>=.15&&approachDistance<=.5?approachDistance:.25;
           updateApproachDistance(document.getElementById('level-approach-distance').value);
           setLiquidationDraft(tfData._liquidation);
-          setAlphaDraft(tfData._alpha);
           setComboDraft(tfData._combo);
           if (typeof tfData === 'object' && !Array.isArray(tfData)) {
             ['levels', 'volume', 'derivatives', 'indicators'].forEach(mod => {
