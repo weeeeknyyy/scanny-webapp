@@ -183,6 +183,7 @@
     try{
       await postSettings('/api/settings/combos-v3',{config:snapshot});saved=clone(snapshot);changed();
       button.textContent=text('Сохранено ✓','Saved ✓');
+      window.showSavedToast?.();
       if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
       setTimeout(()=>{saving=false;render();},2000);return true;
     }catch(_){saving=false;button.disabled=false;error.textContent=text('Не удалось сохранить. Попробуйте ещё раз.','Could not save. Try again.');return false;}
