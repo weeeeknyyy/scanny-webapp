@@ -1466,15 +1466,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   function groupEvents(signals){
     const groups=new Map();
     for(const [index,sig] of signals.entries()){
-      const key=String(sig.symbol)+'|'+(sig.event_ms == null ? 'unknown-'+index : String(sig.event_ms));
-      if(!groups.has(key))groups.set(key,{symbol:sig.symbol,event_ms:sig.event_ms,items:[]});
+      const symbol=sig.group_symbol||sig.symbol;
+      const key=String(symbol)+'|'+(sig.event_ms == null ? 'unknown-'+index : String(sig.event_ms));
+      if(!groups.has(key))groups.set(key,{symbol,event_ms:sig.event_ms,items:[]});
       groups.get(key).items.push(sig);
     }
     return Array.from(groups.values()).sort((a,b)=>(Number(b.event_ms)||0)-(Number(a.event_ms)||0)).slice(0,100);
   }
   function renderFeed(){
     const q=document.getElementById('feed-search').value.trim().toLowerCase(),root=document.getElementById('feed-items-container');
-    const groups=groupEvents(feedSignals.filter(sig=>String(sig.symbol||'').toLowerCase().includes(q)&&(activeFeedTf==='All'||sig.timeframe===activeFeedTf)));
+    const groups=groupEvents(feedSignals.filter(sig=>activeFeedTf==='All'||sig.timeframe===activeFeedTf))
+      .filter(group=>!q||group.items.some(sig=>String(sig.symbol||'').toLowerCase().includes(q)||String(sig.group_symbol||'').toLowerCase().includes(q)));
     root.replaceChildren();
     if(!groups.length){const empty=document.createElement('div');empty.className='event-empty';empty.append(document.createTextNode(currentLanguage()==='ru'?'Событий по текущим настройкам пока нет.':'No events match the current settings yet.'));const btn=document.createElement('button');btn.type='button';btn.textContent=currentLanguage()==='ru'?'Проверить фильтры →':'Check filters →';btn.onclick=()=>switchTab('screeners');empty.appendChild(btn);root.appendChild(empty);return;}
     for(const group of groups){
@@ -1483,15 +1485,16 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const types=document.createElement('p');types.className='event-summary';types.textContent=Array.from(new Set(group.items.map(item=>eventLabel(item.signal_type)))).join(' · ');
       const venues=document.createElement('p');venues.className='event-venues';venues.textContent=Array.from(new Set(group.items.map(item=>String(item.exchange||'').toUpperCase()))).join(' · ')+'  /  '+Array.from(new Set(group.items.map(item=>String(item.timeframe||'').toUpperCase()))).join(', ');
       summary.append(head,types,venues);block.appendChild(summary);
-      const byExchange=new Map();for(const item of group.items){const ex=String(item.exchange||'').toUpperCase();if(!byExchange.has(ex))byExchange.set(ex,[]);byExchange.get(ex).push(item);}
-      for(const [ex,items] of byExchange){
-        const detail=document.createElement('div');detail.className='event-detail';const title=document.createElement('h4');title.className='event-exchange';title.textContent=ex;detail.appendChild(title);
+      const byExchange=new Map();for(const item of group.items){const ex=String(item.exchange||'').toUpperCase(),key=ex+'|'+item.symbol;if(!byExchange.has(key))byExchange.set(key,[]);byExchange.get(key).push(item);}
+      for(const [marketKey,items] of byExchange){
+        const ex=String(items[0].exchange||'').toUpperCase(),marketSymbol=items[0].symbol;
+        const detail=document.createElement('div');detail.className='event-detail';const title=document.createElement('h4');title.className='event-exchange';title.textContent=ex+(marketSymbol!==group.symbol?' · '+eventSymbol(marketSymbol):'');detail.appendChild(title);
         const byType=new Map();for(const item of items){const name=eventLabel(item.signal_type);if(!byType.has(name))byType.set(name,new Set());byType.get(name).add(String(item.timeframe||'').toUpperCase());}
         for(const [name,frames] of byType){const row=document.createElement('p');row.textContent=name+' · '+Array.from(frames).join(', ');detail.appendChild(row);}
         for(const item of items.filter(item=>item.signal_type==='liquidation_spike'||item.signal_type==='combo_passenger_flush')){const note=document.createElement('p');note.textContent=({BYBIT:'Сумма оценена по цене банкротства',BINANCE:'Неполный поток, сумма оценочная',BITGET:'Неполный поток'}[ex]||'')+(item.observed_usdt!=null?' · $'+Number(item.observed_usdt).toLocaleString(undefined,{maximumFractionDigits:0}):'');detail.appendChild(note);}
         for(const item of items.filter(item=>item.signal_type==='alpha_sector')){const note=document.createElement('p');note.textContent=Number(item.participation_pct).toFixed(0)+'% · ≈x'+Number(item.volume_multiple).toFixed(2)+' · '+item.valid_count+'/'+item.category_count+(currentLanguage()==='ru'?' · объём оценочный':' · estimated volume');detail.appendChild(note);}
         for(const item of items.filter(item=>item.signal_type==='alpha_relative')){const note=document.createElement('p');note.textContent=(currentLanguage()==='ru'?'Монета ':'Coin ')+Number(item.coin_pct).toFixed(2)+'% · BTC '+Number(item.btc_pct).toFixed(2)+'% · '+Number(item.difference_pp).toFixed(2)+(currentLanguage()==='ru'?' п.п.':' pp');detail.appendChild(note);}
-        if(!String(group.symbol||'').startsWith('SECTOR:')&&['BINGX','BINANCE','BYBIT','BITGET'].includes(ex)){const chart=document.createElement('a');const symbol=String(group.symbol||'').replace(':USDT','').replace('/','');chart.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(ex+':'+symbol+'.P');chart.target='_blank';chart.rel='noopener noreferrer';chart.textContent=currentLanguage()==='ru'?'Открыть график ↗':'Open chart ↗';detail.appendChild(chart);}
+        if(!String(marketSymbol||'').startsWith('SECTOR:')&&['BINGX','BINANCE','BYBIT','BITGET'].includes(ex)){const chart=document.createElement('a');const symbol=String(marketSymbol||'').replace(':USDT','').replace('/','');chart.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(ex+':'+symbol+'.P');chart.target='_blank';chart.rel='noopener noreferrer';chart.textContent=currentLanguage()==='ru'?'Открыть график ↗':'Open chart ↗';detail.appendChild(chart);}
         block.appendChild(detail);
       }
       root.appendChild(block);
@@ -1504,8 +1507,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     if (!root) return;
     const grouped = new Map();
     for (const item of signals) {
-      const key = `${item.symbol}|${item.event_ms}`;
-      if (!grouped.has(key)) grouped.set(key, {symbol:item.symbol, event_ms:item.event_ms, exchanges:new Set(), frames:new Set()});
+      const symbol=item.group_symbol||item.symbol;
+      const key = `${symbol}|${item.event_ms}`;
+      if (!grouped.has(key)) grouped.set(key, {symbol, event_ms:item.event_ms, exchanges:new Set(), frames:new Set()});
       const group = grouped.get(key); group.exchanges.add(String(item.exchange || '').toUpperCase()); group.frames.add(String(item.timeframe || '').toUpperCase());
     }
     const events = Array.from(grouped.values()).slice(0, 3);
