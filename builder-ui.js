@@ -36,22 +36,25 @@
     return response.json();
   }
   function edit(record){
-    window.scannyBuilderEditor.open({strategy:record?.strategy,onSave:async strategy=>{
+    const editor=!record||record.strategy.version===3?window.scannyBuilderEditorV30:window.scannyBuilderEditor;
+    editor.open({strategy:record?.strategy,onCheck:async strategy=>request('/v30/availability','POST',strategy),onSave:async strategy=>{
       await request(record?'/strategies/'+record.id:'/strategies',record?'PUT':'POST',strategy);
       await load();
     }});
   }
   function select(showBuilder) {
+    if(showBuilder)window.comboV3?.closeSheet();
     modules.hidden=showBuilder; builder.hidden=!showBuilder;
     moduleTab.setAttribute('aria-selected',String(!showBuilder));
     builderTab.setAttribute('aria-selected',String(showBuilder));
     moduleTab.tabIndex=showBuilder?-1:0; builderTab.tabIndex=showBuilder?0:-1;
   }
   function item(record) {
-    const card=document.createElement('article');card.className='builder-item';
+    const card=document.createElement('article');card.className='builder-item';card.classList.toggle('is-enabled',record.strategy.enabled===true);
     const name=document.createElement('h4');name.textContent=record.strategy.name;card.append(name);
     const details=document.createElement('p');
-    details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+record.strategy.trigger.timeframe;
+    const isV30=record.strategy.version===3;
+    details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+(isV30?record.strategy.timeframes.join(', '):record.strategy.trigger.timeframe);
     card.append(details);
     const tags=document.createElement('div');tags.className='builder-condition-tags';
     const context=record.strategy.context;
@@ -62,9 +65,16 @@
       else if(context.kind==='squeeze')labels.push('Сжатие · '+timeframe);
       else labels.push('Цена '+(context.side==='above'?'выше ':'ниже ')+context.kind.toUpperCase()+' · '+timeframe);
     }
-    const trigger=record.strategy.trigger;
-    labels.push((triggerNames[trigger.kind]||'Сигнал')+(trigger.divergence?' ≥ '+trigger.divergence.quorum:'')+' · '+trigger.timeframe.toUpperCase());
-    (record.strategy.conditions||[]).forEach(c=>labels.push(conditionLabel(c)));
+    if(isV30){
+      for(const [index,step] of [record.strategy.first,record.strategy.second].entries()){
+        if(!step)continue;if(index)labels.push('Затем');
+        for(const group of step.groups)labels.push(group.any_of.map(condition=>{const title=({level:'Уровень',retest:'Ретест',volume:'Объём',futures:'Деривативы',technical:'Индикаторы'}[condition.kind]||condition.kind);if(condition.kind==='level')return title+' ≥ '+condition.min_score+'/12';if(condition.kind==='retest')return title+' · '+condition.wait_bars+' св.';if(condition.kind==='volume'&&condition.event==='spike')return 'RVOL ≥ '+condition.rvol+'×';if(condition.kind==='technical'&&condition.event==='ema_position')return 'EMA '+condition.ema;return title;}).join(' или '));
+      }
+    }else{
+      const trigger=record.strategy.trigger;
+      labels.push((triggerNames[trigger.kind]||'Сигнал')+(trigger.divergence?' ≥ '+trigger.divergence.quorum:'')+' · '+trigger.timeframe.toUpperCase());
+      (record.strategy.conditions||[]).forEach(c=>labels.push(conditionLabel(c)));
+    }
     labels.forEach(label=>{const tag=document.createElement('span');tag.textContent=label;tags.append(tag)});
     card.append(tags);
     const state=document.createElement('p');state.className='builder-warning';
@@ -102,11 +112,11 @@
     });actions.append(remove);
     const toggleLabel=document.createElement('label');toggleLabel.className='builder-enabled';
     const unsupported=Array.isArray(record.availability?.eligible_exchanges)&&record.availability.eligible_exchanges.length===0;
-    const disabled=()=>!record.execution_available||(!record.strategy.enabled&&unsupported);
+    const disabled=()=>!record.strategy.enabled&&(!record.execution_available||unsupported);
     const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=record.strategy.enabled;toggle.disabled=disabled();
     toggle.addEventListener('change',async()=>{
       const desired=toggle.checked;toggle.disabled=true;message.textContent='';
-      try{await request('/strategies/'+record.id,'PUT',{...record.strategy,enabled:desired});record.strategy.enabled=desired;}
+      try{await request('/strategies/'+record.id,'PUT',{...record.strategy,enabled:desired});record.strategy.enabled=desired;card.classList.toggle('is-enabled',desired);}
       catch(_){toggle.checked=!desired;message.className='builder-warning';message.textContent='Не удалось изменить состояние связки.';}
       finally{toggle.disabled=disabled();}
     });
@@ -116,18 +126,15 @@
   function renderPresets(){
     presets.replaceChildren();
     const definitions=[
-      ['Ретест + RSI','retest',{kind:'rsi',timeframe:'15m',minimum:0,maximum:30}],
-      ['Пробой + объём','breakout',{kind:'rvol',timeframe:'15m',minimum:2}],
-      ['Свип + Stochastic','sweep',{kind:'stochastic',timeframe:'15m',minimum:0,maximum:15}],
-      ['Дивергенция + уровень','multi_divergence',{kind:'level_score',minimum:7}],
+      ['Ретест + RSI',strategy=>{strategy.first.groups=[{any_of:[{kind:'retest'}]},{any_of:[{kind:'technical',event:'rsi_zone'}]}];}],
+      ['Пробой + объём',strategy=>{strategy.first.groups=[{any_of:[{kind:'level',event:'breakout'}]},{any_of:[{kind:'volume',event:'spike'}]}];}],
+      ['Свип → ретест',strategy=>{strategy.mode='sequence';strategy.first.groups=[{any_of:[{kind:'volume',event:'sweep'}]}];strategy.second={groups:[{any_of:[{kind:'retest'}]}]};strategy.min_wait=2;strategy.max_wait=8;}],
+      ['Уровень + RSI',strategy=>{strategy.first.groups=[{any_of:[{kind:'level',event:'approach'}]},{any_of:[{kind:'technical',event:'rsi_divergence'}]}];}],
     ];
-    definitions.forEach(([name,trigger,condition])=>{
+    definitions.forEach(([name,configure])=>{
       const button=document.createElement('button');button.type='button';button.textContent=name;
       button.addEventListener('click',async()=>{
-        button.disabled=true;toolsError.textContent='';const strategy=window.scannyBuilderEditor.createDefault();strategy.name=name;strategy.trigger.kind=trigger;
-        if(trigger==='retest'||trigger==='sweep')strategy.scope.direction='long';
-        if(trigger==='multi_divergence')strategy.trigger.divergence={indicators:[...window.scannyBuilderEditor.indicators],quorum:2};
-        strategy.conditions=[condition];
+        button.disabled=true;toolsError.textContent='';const strategy=window.scannyBuilderEditorV30.createDefault();strategy.name=name;configure(strategy);
         try{await request('/strategies','POST',strategy);await load();}catch(_){toolsError.textContent='Не удалось добавить шаблон. Попробуйте ещё раз.';}finally{button.disabled=false;}
       });presets.append(button);
     });

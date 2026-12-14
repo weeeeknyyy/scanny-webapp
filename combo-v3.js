@@ -8,11 +8,11 @@
     ['squeeze_breakout','Сжатие и выход','Squeeze breakout','Выход из сжатия на объёме','Breakout from a squeeze on volume'],
     ['level_multi_div','Уровень + дивергенция','Level + divergence','Уровень и совпадение индикаторов','Level and matching indicators'],
     ['sweep_multi_div','Свип + дивергенция','Sweep + divergence','Свип и совпадение индикаторов','Sweep and matching indicators'],
-    ['whale_entry','Возможный крупный игрок','Possible whale entry','OI и подтверждённый оборот · 15m','OI and verified turnover · 15m'],
+    ['whale_entry','Возможный крупный игрок','Possible whale entry','OI и подтверждённый оборот · 15m / 30m','OI and verified turnover · 15m / 30m'],
     ['short_squeeze','Топливо для шорт-сквиза','Short-squeeze fuel','Фандинг, OI и сопротивление','Funding, OI and resistance'],
     ['long_squeeze','Топливо для лонг-сквиза','Long-squeeze fuel','Фандинг, OI и поддержка','Funding, OI and support'],
     ['estimated_cascade','Возможный каскад','Possible cascade','Оценка по цене, OI и объёму · 15m','Price, OI and volume estimate · 15m'],
-    ['quiet_accumulation','Тихий набор','Quiet accumulation','Цена и OI за два часа','Price and OI over two hours'],
+    ['quiet_accumulation','Тихий набор','Quiet accumulation','Узкий диапазон и рост OI','Narrow range and rising OI'],
     ['trend_exhaustion','Кульминация тренда','Trend exhaustion','EMA, RSI и объём · 4h','EMA, RSI and volume · 4h'],
     ['triple_confluence','Тройное подтверждение','Triple confirmation','Уровень, объём и подтверждение','Level, volume and confirmation'],
   ];
@@ -63,21 +63,21 @@
   }
   const indicatorNames={rsi:'RSI',macd_hist:'MACD',stochastic:'Stochastic',cci:'CCI',mfi:'MFI',obv:'OBV',williams_r:'Williams %R',ao:'AO'};
   const explanations={
-    true_breakout:['Тело свечи пробивает уровень, объём не ниже 3,5× среднего, OI растёт минимум на 4%.','A candle body crosses a level, volume is at least 3.5× average and OI rises at least 4%.'],
-    volume_retest:['Возврат к пробитому уровню с отбойной тенью и объёмом от 2,5× среднего.','A retest of a broken level with a rejection wick and volume at least 2.5× average.'],
-    liquidity_reclaim:['Цена прокалывает экстремум 32 свечей и возвращается; тень занимает не менее 55% свечи, объём от 3× среднего.','Price sweeps a 32-candle extreme and returns; the wick is at least 55% of the candle and volume at least 3× average.'],
-    squeeze_breakout:['Сжатие не менее шести свечей и выход телом за полосу Боллинджера при объёме от 3,5× среднего.','At least six squeeze candles, then a body breakout beyond a Bollinger band on volume at least 3.5× average.'],
-    level_multi_div:['Цена близка к уровню, а выбранное число индикаторов подтверждает дивергенцию.','Price is close to a level and the selected number of indicators confirms divergence.'],
-    sweep_multi_div:['Цена прокалывает экстремум 32 свечей одновременно с подтверждённой мульти-дивергенцией.','Price sweeps a 32-candle extreme alongside confirmed multi-divergence.'],
-    whale_entry:['На 15m OI в USDT растёт от 6,5%, объём от 4× среднего, подтверждённый оборот от 1 млн USDT. Это косвенный признак, не доказательство крупной сделки.','On 15m, USDT OI rises at least 6.5%, volume at least 4× average and verified turnover at least 1m USDT. This is an indirect indication, not proof of a large trade.'],
-    short_squeeze:['Фандинг не выше −0,05%, OI растёт от 5%, цена пробивает локальный максимум или поджимается к сопротивлению.','Funding is at most −0.05%, OI rises at least 5%, and price breaks a local high or compresses toward resistance.'],
-    long_squeeze:['Фандинг не ниже +0,05%, OI растёт от 5%, цена закрывается ниже локальной поддержки.','Funding is at least +0.05%, OI rises at least 5%, and price closes below local support.'],
+    true_breakout:['По умолчанию: уровень от 9/12, чистый подход, объём от 4,5× и рост OI от 6%.','Default: level score at least 9/12, clean approach, volume at least 4.5× and OI growth at least 6%.'],
+    volume_retest:['Первый возврат после подтверждённого пробоя и ухода цены; объём отскока от 3× среднего.','First return after a confirmed breakout and departure; rebound volume at least 3× average.'],
+    liquidity_reclaim:['По умолчанию: свип экстремума 48 свечей, тень от 70%, объём от 4× и подтверждённая дельта сделок.','Default: 48-candle sweep, wick at least 70%, volume at least 4× and verified trade delta.'],
+    squeeze_breakout:['По умолчанию: сжатие от 10 свечей и выход за полосу Боллинджера при объёме от 4,5×.','Default: at least 10 squeeze candles followed by a Bollinger breakout on volume at least 4.5×.'],
+    level_multi_div:['Цена близка к уровню, подтверждённому дивергенцией RSI и старшим таймфреймом.','Price is close to a level, confirmed by RSI divergence and a higher timeframe.'],
+    sweep_multi_div:['Свип экстремума сопровождается дивергенцией RSI и подтверждённой дельтой сделок.','A sweep of an extreme is accompanied by RSI divergence and verified trade delta.'],
+    whale_entry:['На 15m/30m по умолчанию: OI в USDT от +8%, объём от 5× и подтверждённый оборот от 2 млн USDT. Это косвенный признак, не доказательство крупной сделки.','On 15m/30m by default: USDT OI rises at least 8%, volume at least 5×, verified turnover at least 2m USDT. This is an indication, not proof of a large trade.'],
+    short_squeeze:['По умолчанию фандинг не выше −0,08%, OI растёт от 7%, цена поджимается к сопротивлению.','By default, funding is at most −0.08%, OI rises at least 7% and price compresses toward resistance.'],
+    long_squeeze:['По умолчанию фандинг от +0,08%, OI от +7%, перекос топ-трейдеров и пробой поддержки.','By default, funding is at least +0.08%, OI rises at least 7%, top traders are skewed long and support breaks.'],
     estimated_cascade:['На 15m цена резко меняется, OI снижается, объём повышен и появляется отбойная тень. Это оценка, не подтверждение ликвидаций.','On 15m, a sharp price move, falling OI, elevated volume and a rejection wick indicate a possible cascade. This is an estimate, not confirmed liquidations.'],
-    quiet_accumulation:['За два часа цена меняется менее чем на 0,8%, OI растёт от 8% с последовательным ростом замеров, фандинг нейтрален.','Over two hours, price changes less than 0.8%, OI rises at least 8% through consecutive increases, and funding is neutral.'],
-    trend_exhaustion:['На 4h цена отклоняется от EMA-50 от 8%, RSI выходит за 78 или 22, объём достигает 4× среднего.','On 4h, price deviates at least 8% from EMA-50, RSI exceeds 78 or falls below 22, and volume reaches 4× average.'],
-    triple_confluence:['Сильный уровень и объём от 3× среднего подтверждаются мульти-дивергенцией или экстремальным фандингом.','A strong level and volume at least 3× average are confirmed by multi-divergence or extreme funding.']
+    quiet_accumulation:['По умолчанию за три часа диапазон цены менее 0,6%, OI растёт от 10%, фандинг нейтрален.','By default over three hours, price range is below 0.6%, OI rises at least 10% and funding is neutral.'],
+    trend_exhaustion:['По умолчанию цена отклоняется от EMA-50 на 4h на 10%, RSI выходит за 82 или 18, объём достигает 5× среднего.','By default, price deviates at least 10% from 4h EMA-50, RSI exceeds 82 or falls below 18, and volume reaches 5× average.'],
+    triple_confluence:['Уровень 2h, объём и дельта на 30m, затем первый ретест на 15m и RSI-дивергенция или экстремальный фандинг.','A 2h level, 30m volume and delta, then a first retest on 15m with RSI divergence or extreme funding.']
   };
-  const features={true_breakout:'oi_candle_comparison_v3',estimated_cascade:'oi_candle_comparison_v3',whale_entry:'whale_entry',short_squeeze:'squeeze_fuel_v3',long_squeeze:'squeeze_fuel_v3',quiet_accumulation:'quiet_accumulation_v3',trend_exhaustion:'trend_exhaustion_v3'};
+  const features={true_breakout:'oi_candle_comparison_v3',volume_retest:'retest_history_v30',liquidity_reclaim:'sweep_combo_v30',sweep_multi_div:'sweep_combo_v30',triple_confluence:'triple_combo_v30',estimated_cascade:'cascade_v30',whale_entry:'whale_entry',short_squeeze:'squeeze_fuel_v3',long_squeeze:'long_squeeze_v30',quiet_accumulation:'quiet_accumulation_v3',trend_exhaustion:'trend_exhaustion_v3'};
   const levelScores={true_breakout:5,volume_retest:5,level_multi_div:5,triple_confluence:8};
   const divCombos=new Set(['level_multi_div','sweep_multi_div','triple_confluence']);
   const clone=value=>JSON.parse(JSON.stringify(value));
