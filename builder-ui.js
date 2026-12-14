@@ -7,7 +7,7 @@
   const status=byId('builder-status'), list=byId('builder-list'), count=byId('builder-count'), retry=byId('builder-retry'), create=byId('builder-create');
   const tools=byId('builder-tools'),toolsError=byId('builder-tools-error'),code=byId('builder-code'),importButton=byId('builder-import'),presets=byId('builder-presets');
   const triggerNames={approach:'Подход',breakout:'Пробой',retest:'Ретест',sweep:'Свип',volume:'Объём',oi:'Всплеск OI',multi_divergence:'Мульти-дивергенция'};
-  const dataNames={open_interest_value_usdt:'объём открытого интереса',candle_turnover_usdt:'оборот свечи',oi_change_pct:'изменение открытого интереса',funding_rate_pct:'фандинг',base_turnover_15m:'оборот свечи 15m',base_turnover_1h:'оборот свечи 1h',volume_spike_15m:'всплеск объёма 15m',oi_spike_usdt:'всплеск открытого интереса'};
+  const dataNames={open_interest_value_usdt:'объём открытого интереса',candle_turnover_usdt:'оборот свечи',oi_change_pct:'изменение открытого интереса',funding_rate_pct:'фандинг',base_turnover_15m:'оборот свечи 15m',base_turnover_1h:'оборот свечи 1h',volume_spike_15m:'всплеск объёма 15m',oi_spike_usdt:'всплеск открытого интереса',weekly_extremes_v30:'недельные уровни',retest_history_v30:'история ретеста',hvn_profile_v30:'профиль объёма HVN',taker_delta_v30:'дельта сделок',oi_candle_comparison_v3:'изменение OI',builder_funding_snapshot:'фандинг',top_trader_ratio_v30:'доля топ-трейдеров',higher_confirmation:'подтверждение старшим ТФ',sequence:'последовательность',turnover:'оборот свечи'};
   function conditionLabel(c){
     const tf=c.timeframe?' · '+c.timeframe.toUpperCase():'';
     switch(c.kind){
@@ -81,9 +81,14 @@
     state.textContent=record.execution_available?'Сохранена':'Сохранена · исполнение пока недоступно';card.append(state);
     const unavailable=record.availability?.unavailable;
     if(unavailable && Object.keys(unavailable).length){
-      const note=document.createElement('p');note.className='builder-warning';
-      note.textContent='Недоступно для связки: '+Object.entries(unavailable).map(([exchange,conditions])=>exchange.toUpperCase()+' — '+Object.keys(conditions).map(key=>dataNames[key]||'необходимые данные').join(', ')).join('; ')+'.';
-      card.append(note);
+      const eligible=new Set(record.availability?.eligible_exchanges||[]);
+      for(const [partial,title] of [[false,'Недоступно для связки'],[true,'Недоступные альтернативы']]){
+        const entries=Object.entries(unavailable).filter(([exchange])=>eligible.has(exchange)===partial);
+        if(!entries.length)continue;
+        const note=document.createElement('p');note.className='builder-warning';
+        note.textContent=title+': '+entries.map(([exchange,conditions])=>exchange.toUpperCase()+' — '+Object.keys(conditions).map(key=>dataNames[key]||'необходимые данные').join(', ')).join('; ')+'.';
+        card.append(note);
+      }
     }
     if(record.availability?.limitations?.bingx){
       const note=document.createElement('p');note.className='builder-warning';
