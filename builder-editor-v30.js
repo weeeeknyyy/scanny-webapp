@@ -43,7 +43,10 @@
     function conditionForm(host,condition,group,index){
       const box=document.createElement('section');box.className='builder-filter';
       choose(box,'Категория',Object.entries(categories).map(([id,label])=>[id,label]),condition.kind,value=>{group.any_of[index]=defaults[value]();render()});
-      if(eventChoices[condition.kind])pick(box,'Событие',condition,'event',eventChoices[condition.kind].map(([value,label])=>[value,label,value==='hvn'||value==='top_trader_ratio'||value==='daily_weekly_extreme']));
+      if(eventChoices[condition.kind])pick(box,'Событие',condition,'event',eventChoices[condition.kind].map(([value,label])=>[value,label,value==='hvn']));
+      if(condition.event==='daily_weekly_extreme'||condition.event==='top_trader_ratio'){
+        const note=document.createElement('p');note.textContent='Доступность зависит от биржи. Проверьте данные перед включением связки.';box.append(note);
+      }
       if(condition.kind==='level'){pick(box,'Сила уровня',condition,'min_score',[7,8,9,10]);if(condition.event==='approach')pick(box,'Расстояние, %',condition,'approach_pct',[.15,.25]);confluences(box,condition);}
       if(condition.kind==='retest'){pick(box,'Уход, ATR',condition,'departure_atr',[1,1.5,2]);pick(box,'Ожидание, свечей',condition,'wait_bars',[6,10,15]);pick(box,'Тень, %',condition,'wick_pct',[50,65]);switcher(box,'Затухание объёма',condition,'dry_volume');confluences(box,condition);}
       if(condition.kind==='volume'){
