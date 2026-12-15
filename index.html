@@ -235,6 +235,19 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .home-section-title h3,.screen-section-head h3,.filter-module-heading { font-size:18px; font-weight:700; color:#fff; }
   .tile-content h4,.module-small .tile-content h4,.filter-card-title,.event-symbol { font-size:15px; font-weight:600; color:#fff; }
   .home-eyebrow,.home-kicker,.tile-index,.filter-card-index { font-size:11px; font-weight:600; letter-spacing:.06em; color:#A78BFA; text-transform:uppercase; }
+  .combo-choice { border:0; margin:15px 0; padding:0; min-width:0; }
+  .combo-choice legend { color:#d8cee2; font-size:12px; font-weight:600; margin-bottom:8px; }
+  .combo-choice-buttons { display:flex; flex-wrap:wrap; gap:7px; }
+  .combo-choice-buttons button { padding:8px 11px; border:1px solid rgba(192,132,252,.3); border-radius:999px; background:#2E1D52; color:#e8d9f9; font-size:11px; transition:transform .1s ease-out,background .2s ease; }
+  .combo-choice-buttons button[aria-pressed="true"] { background:#7C3AED; border-color:#A78BFA; color:#fff; }
+  .combo-choice-buttons button:active { transform:scale(.97); }
+  .combo-choice-buttons button:disabled:not([aria-pressed="true"]) { opacity:.45; }
+  .combo-choice input[type="range"] { width:min(80%,320px); accent-color:#8B5CF6; vertical-align:middle; }
+  .combo-choice output { margin-left:10px; font-size:12px; color:#fff; }
+  .combo-choice-switch { display:block; width:42px; height:26px; padding:3px; border-radius:999px; background:#51465c; transition:background .16s ease; }
+  .combo-choice-switch span { display:block; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .16s ease; }
+  .combo-choice-switch[aria-checked="true"] { background:#7C3AED; }
+  .combo-choice-switch[aria-checked="true"] span { transform:translateX(16px); }
 </style>
 </head>
 <body class="p-4">
@@ -1949,7 +1962,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }).catch(err => { console.error("Ошибка загрузки:", err); selectExchange(activeExchange); alert(!tg?.initData ? 'Откройте приложение кнопкой «📱 Приложение» рядом с полем ввода в чате с ботом. Старая кнопка на клавиатуре не поддерживает вход.' : 'Не удалось загрузить настройки. Закройте и откройте приложение ещё раз.'); });
   });
 </script>
-<script src="./combo-v30.js?v=1"></script>
+<script src="./combo-v30.js?v=2"></script>
 <link rel="stylesheet" href="./builder-ui.css">
 <script src="./builder-editor.js"></script>
 <script src="./builder-editor-v30.js?v=2"></script>

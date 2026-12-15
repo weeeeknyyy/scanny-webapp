@@ -77,7 +77,7 @@
     document.querySelectorAll('.combo-v3-card details[open]').forEach(item=>{item.open=false});
     sheetOverlay?.remove();sheetOverlay=null;document.documentElement.classList.remove('combo-sheet-open');
   }
-  function changed(){dirty=JSON.stringify(draft)!==JSON.stringify(saved);document.querySelectorAll('[data-combo-preset]').forEach(select=>{const key=select.dataset.comboPreset;select.value=Object.entries(presets[key]).find(([_,values])=>Object.entries(values).every(([field,value])=>draft[key][field]===value))?.[0]||'custom';});}
+  function changed(){dirty=JSON.stringify(draft)!==JSON.stringify(saved);document.querySelectorAll('[data-combo-preset]').forEach(group=>{const key=group.dataset.comboPreset;const current=Object.entries(presets[key]).find(([_,values])=>Object.entries(values).every(([field,value])=>draft[key][field]===value))?.[0]||'custom';group.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value===current)));});}
   function availability(feature){
     if(!feature)return null;
     const selected=supportedExchanges.filter(ex=>exchangeSettings[ex]?.enabled),tables=(Array.isArray(feature)?feature:[feature]).map(item=>featureCapabilities?.features?.[item]);
@@ -95,9 +95,19 @@
     }
   }
   function selectField(parent,key,config,field,values){
-    const label=node('label',tr(...(labels[field]||[field,field]))+': '),select=document.createElement('select');
-    for(const value of values){const text=names[String(value)]?tr(...names[String(value)]):String(value);const option=node('option',text);option.value=JSON.stringify(value);option.selected=config[field]===value;select.appendChild(option);}
-    select.addEventListener('change',()=>{config[field]=JSON.parse(select.value);changed();});label.appendChild(select);parent.appendChild(label);
+    const section=node('fieldset',undefined,'combo-choice'),legend=node('legend',tr(...(labels[field]||[field,field])));section.dataset.field=field;section.appendChild(legend);
+    if(key==='true_breakout'&&field==='rvol'){
+      const input=document.createElement('input'),output=node('output',String(config[field])+'×');input.type='range';input.min='3';input.max='8';input.step='.5';input.value=String(config[field]);input.setAttribute('aria-label',legend.textContent);
+      input.addEventListener('input',()=>{config[field]=Number(input.value);output.textContent=input.value+'×';changed();});section.append(input,output);
+    }else if(values.length===2&&values.includes(true)&&values.includes(false)){
+      const button=node('button',undefined,'combo-choice-switch');button.type='button';button.setAttribute('role','switch');button.setAttribute('aria-label',legend.textContent);button.setAttribute('aria-checked',String(config[field]));button.appendChild(node('span'));
+      button.onclick=()=>{config[field]=!config[field];button.setAttribute('aria-checked',String(config[field]));changed();};section.appendChild(button);
+    }else{
+      const group=node('div',undefined,'combo-choice-buttons');
+      for(const value of values){const text=names[String(value)]?tr(...names[String(value)]):String(value),button=node('button',text);button.type='button';button.dataset.value=JSON.stringify(value);button.setAttribute('aria-pressed',String(config[field]===value));button.onclick=()=>{config[field]=value;group.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));changed();};group.appendChild(button);}
+      section.appendChild(group);
+    }
+    parent.appendChild(section);
   }
   function controls(card,key){
     const config=draft[key],details=node('details'),summary=node('summary',tr('Настроить','Settings'));details.appendChild(summary);
@@ -114,11 +124,10 @@
       }else if(!document.querySelector('.combo-v3-card details[open]')){sheetOverlay?.remove();sheetOverlay=null;document.documentElement.classList.remove('combo-sheet-open');summary.focus({preventScroll:true});}
     });
     content.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const focusable=[...content.querySelectorAll('button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href]')];if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}});
-    const presetLabel=node('label',tr('Пресет','Preset')+': '),preset=document.createElement('select');preset.dataset.comboPreset=key;
+    const presetLabel=node('fieldset',undefined,'combo-choice'),legend=node('legend',tr('Пресет','Preset')),preset=node('div',undefined,'combo-choice-buttons');preset.dataset.comboPreset=key;presetLabel.appendChild(legend);
     const presetNames={basic:tr('Базовый','Basic'),institutional:tr('Институциональный','Institutional'),sniper:tr('Снайпер','Sniper'),custom:tr('Индивидуальный','Custom')};
     const selected=Object.entries(presets[key]).find(([_,values])=>Object.entries(values).every(([field,value])=>config[field]===value))?.[0]||'custom';
-    for(const name of ['basic','institutional','sniper','custom']){const item=node('option',presetNames[name]);item.value=name;item.selected=name===selected;preset.appendChild(item);}
-    preset.onchange=()=>{if(preset.value==='custom')return;Object.assign(config,presets[key][preset.value]);config.preset=preset.value;changed();render();document.querySelector('[data-combo="'+key+'"] details').open=true;};
+    for(const name of ['basic','institutional','sniper','custom']){const item=node('button',presetNames[name]);item.type='button';item.dataset.value=name;item.disabled=name==='custom';item.setAttribute('aria-pressed',String(name===selected));item.onclick=()=>{Object.assign(config,presets[key][name]);config.preset=name;changed();render();document.querySelector('[data-combo="'+key+'"] details').open=true;};preset.appendChild(item);}
     presetLabel.appendChild(preset);content.appendChild(presetLabel);
     const frames=node('div',undefined,'tf-pills');
     for(const tf of allFrames){const button=node('button',tf,'tf-pill'+(config.timeframes.includes(tf)?' is-active':''));button.type='button';button.disabled=!allowed(key).includes(tf);button.setAttribute('aria-pressed',String(config.timeframes.includes(tf)));button.onclick=()=>{if(config.timeframes.includes(tf))config.timeframes=config.timeframes.filter(x=>x!==tf);else config.timeframes.push(tf);changed();button.classList.toggle('is-active',config.timeframes.includes(tf));button.setAttribute('aria-pressed',String(config.timeframes.includes(tf)));timeframeButtons();};frames.appendChild(button);}content.appendChild(frames);
@@ -127,9 +136,9 @@
       selectField(content,key,config,field,values);
     }
     if(key==='level_multi_div'){
-      const label=node('label',tr('Расстояние между экстремумами','Pivot distance')+': '),select=document.createElement('select');
-      for(const [lo,hi] of [[8,20],[12,25],[15,45]]){const option=node('option',lo+'–'+hi);option.value=lo+','+hi;option.selected=config.pivot_min===lo&&config.pivot_max===hi;select.appendChild(option);}
-      select.onchange=()=>{[config.pivot_min,config.pivot_max]=select.value.split(',').map(Number);changed();};label.appendChild(select);content.appendChild(label);
+      const section=node('fieldset',undefined,'combo-choice'),legend=node('legend',tr('Расстояние между экстремумами','Pivot distance')),group=node('div',undefined,'combo-choice-buttons');section.dataset.field='pivot';section.appendChild(legend);
+      for(const [lo,hi] of [[8,20],[12,25],[15,45]]){const button=node('button',lo+'–'+hi);button.type='button';button.dataset.value=lo+','+hi;button.setAttribute('aria-pressed',String(config.pivot_min===lo&&config.pivot_max===hi));button.onclick=()=>{config.pivot_min=lo;config.pivot_max=hi;group.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));changed();};group.appendChild(button);}
+      section.appendChild(group);content.appendChild(section);
     }
     const actions=node('div',undefined,'combo-sheet-actions');
     const reset=node('button',tr('Сбросить до стандартных','Reset to defaults'));reset.type='button';
