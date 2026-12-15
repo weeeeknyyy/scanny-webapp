@@ -1814,8 +1814,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const node=document.getElementById('home-exchanges');if(node)node.textContent=(currentLanguage()==='ru'?'Биржи: ':'Exchanges: ')+(enabled.join(', ')||(currentLanguage()==='ru'?'не выбраны':'none'))+(toggle?.checked?(currentLanguage()==='ru'?' · уведомления на паузе':' · notifications paused'):'');
     const label=document.getElementById('home-status-label'),dot=document.getElementById('home-status-dot'),updated=document.getElementById('home-updated');
     const ru=currentLanguage()==='ru';
-    if(label)label.textContent=scannerStatus?.state==='running'?(ru?'Сканер работает':'Scanner running'):scannerStatus?.state==='delayed'?(ru?'Сканирование задерживается':'Scanning delayed'):scannerStatus?.state==='offline'?(ru?'Сканер недоступен':'Scanner offline'):(ru?'Статус сканера не проверен':'Scanner status unknown');
-    if(dot)dot.style.background=scannerStatus?.state==='running'?'#8bd6a4':scannerStatus?'#fd8f32':'#b8a9ca';
+    if(label)label.textContent=globalPause?(ru?'Техработы':'Maintenance'):personalPause?(ru?'Уведомления на паузе':'Notifications paused'):scannerStatus?.state==='running'?(ru?'Сканер работает':'Scanner running'):scannerStatus?.state==='delayed'?(ru?'Сканирование задерживается':'Scanning delayed'):scannerStatus?.state==='offline'?(ru?'Сканер недоступен':'Scanner offline'):(ru?'Статус сканера не проверен':'Scanner status unknown');
+    if(dot)dot.style.background=(globalPause||personalPause)?'#F59E0B':scannerStatus?.state==='running'?'#8bd6a4':scannerStatus?'#fd8f32':'#b8a9ca';
     if(updated)updated.textContent=scannerStatus?.last_completed_ms?eventTime(scannerStatus.last_completed_ms):'—';
     ['levels','retest','volume','derivatives','indicators'].forEach(updateModuleTfPills);
   }
