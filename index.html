@@ -237,6 +237,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .home-eyebrow,.home-kicker,.tile-index,.filter-card-index { font-size:11px; font-weight:600; letter-spacing:.06em; color:#A78BFA; text-transform:uppercase; }
   #user-avatar-initials.has-orca { box-sizing:border-box; border:1.5px solid transparent; background-image:url('./orca-avatars.png'),linear-gradient(180deg,#7C3AED,#F59E0B); background-origin:padding-box,border-box; background-clip:padding-box,border-box; background-size:500% 200%,auto; box-shadow:none; }
   #user-avatar-initials.has-orca.is-free { border-color:rgba(255,255,255,.2); background-image:url('./orca-avatars.png'); background-origin:padding-box; background-clip:padding-box; background-size:500% 200%; }
+  .profile-plan-line { color:#F59E0B; }
+  .profile-account { cursor:pointer; }
+  .profile-account-chevron { margin-left:auto; color:#a99cb5; font-size:24px; line-height:1; }
   .combo-choice { border:0; margin:15px 0; padding:0; min-width:0; }
   .combo-choice legend { color:#d8cee2; font-size:12px; font-weight:600; margin-bottom:8px; }
   .combo-choice-buttons { display:flex; flex-wrap:wrap; gap:7px; }
@@ -672,13 +675,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 <!-- ================= 5. TAB: ПРОФИЛЬ ================= -->
 <div id="tab-profile" class="tab-content hidden design-screen profile-screen"><div class="screen-heading"><span class="home-kicker" data-ui="account_kicker">АККАУНТ</span><h2 data-i18n="nav_pr">Профиль</h2><p data-ui="profile_intro">Тариф, уведомления и настройки приложения.</p></div>
-<div class="glass-card p-4 flex items-center gap-3">
+<div class="glass-card p-4 flex items-center gap-3 profile-account" role="button" tabindex="0" aria-labelledby="profile-name profile-plan" onclick="showProfilePlans()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showProfilePlans()}">
     <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-lg text-white" id="user-avatar-initials" aria-hidden="true">TR</div>
     <div>
       <h3 class="font-bold text-white text-base" id="profile-name">Trader</h3>
-      <p class="text-xs text-purple-300"><span data-i18n="prof_plan">Тариф:</span> <span id="profile-plan">—</span></p>
+      <p class="text-xs profile-plan-line"><span data-i18n="prof_plan">Тариф:</span> <span id="profile-plan">—</span><span id="profile-plan-expiry" hidden></span></p>
       <p class="profile-avatar-note" data-ui="avatar_note">Одна из 10 косаток</p>
     </div>
+    <span class="profile-account-chevron" aria-hidden="true">›</span>
   </div>
   <h3 class="profile-section-label" data-ui="invitations">ПРИГЛАШЕНИЯ</h3>
   <div class="glass-card p-4 space-y-2.5">
@@ -741,7 +745,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     </div></details>
     <a class="profile-support-link" href="https://t.me/ScannySupport" target="_blank" rel="noopener noreferrer" data-ui="support_link">Техническая поддержка ↗</a>
   </div>
-  <div class="space-y-3">
+  <div id="profile-plans" class="space-y-3" tabindex="-1">
     <h3 class="font-semibold text-white text-sm" data-ui="v3_plan_title">Будущие тарифы</h3>
     <p class="screen-note" data-ui="v3_plan_note">Планы и новые возможности представлены для ознакомления. Оплата пока отключена, действующий доступ не меняется.</p>
     <div class="glass-card p-3.5"><div class="flex justify-between"><b>Free</b><b>$0 / мес</b></div><p class="text-xs text-gray-400" data-ui="v3_free">1 биржа · 1h · уровни и объём · 3 сигнала в день</p></div>
@@ -799,7 +803,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   function currentLanguage(){return document.getElementById('lang-toggle')?.checked?'ru':'en';}
   Object.assign(uiCopy.ru,{level_volume_help:'Как учитывается объём?',level_volume_note:'Объёмный балл начисляется, если на двух из трёх последних касаний объём не меньше 1,8× среднего за предыдущие 20 свечей. Профиль объёма по ценам не используется.'});
   Object.assign(uiCopy.en,{level_volume_help:'How is volume scored?',level_volume_note:'The volume point requires at least two of the last three touches to have volume at least 1.8× the previous 20-candle average. Volume profile by price is not used.'});
-  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();}
+  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
   const translations = {
@@ -963,6 +967,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let activeCoinsMode = 'all';
   let activeMarketCategory = 'top';
   let currentPlan = 'starter';
+  function showProfilePlans(){const section=document.getElementById('profile-plans');if(section){section.scrollIntoView({behavior:'smooth',block:'start'});section.focus({preventScroll:true});}}
+  let profileExpiration = null;
+  function renderProfileExpiry(){
+    const node=document.getElementById('profile-plan-expiry');if(!node)return;
+    const date=profileExpiration?new Date(profileExpiration):null;
+    if(!date||!Number.isFinite(date.getTime())){node.hidden=true;node.textContent='';return;}
+    const ru=currentLanguage()==='ru';node.textContent=' · '+(ru?'до ':'until ')+date.toLocaleDateString(ru?'ru-RU':'en-US',{day:'numeric',month:'short'});node.hidden=false;
+  }
   let exchangeSettings = Object.fromEntries(supportedExchanges.map(ex => [ex, {enabled: ex === 'bingx', mode: 'all', coins: []}]));
   const marketCache = {};
   let marketRequest = 0;
@@ -1921,6 +1933,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       currentPlan = user.plan || 'starter';
       document.getElementById('user-avatar-initials')?.classList.toggle('is-free',currentPlan==='free_marketing');
       const profilePlan=document.getElementById('profile-plan');if(profilePlan)profilePlan.textContent=({trial:'Триал',starter:'Starter',trader:'Trader',pro:'Pro',free_marketing:'Бесплатный'}[currentPlan]||currentPlan);
+      profileExpiration=typeof user.expires_at==='string'?user.expires_at:null;renderProfileExpiry();
       if (user.settings && user.settings.length > 0) {
         const s = user.settings[user.settings.length - 1];
         if (s.notifications_paused !== undefined && document.getElementById('pause-toggle')) {
