@@ -248,6 +248,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .combo-choice-switch span { display:block; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .16s ease; }
   .combo-choice-switch[aria-checked="true"] { background:#7C3AED; }
   .combo-choice-switch[aria-checked="true"] span { transform:translateX(16px); }
+  .event-row>summary { display:flex; align-items:flex-start; gap:12px; }
+  .event-thumb { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:11px; background:rgba(124,58,237,.18); border:1px solid rgba(168,85,247,.22); }
+  .event-thumb svg { width:30px; height:30px; overflow:visible; }
+  .event-copy { flex:1; min-width:0; }
 </style>
 </head>
 <body class="p-4">
@@ -1735,6 +1739,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       button.classList.toggle('is-active',button.dataset.type===value);button.setAttribute('aria-pressed',String(button.dataset.type===value));
     });renderFeed();
   }
+  function eventThumbnail(item){
+    const type=String(item?.signal_type||''),category=feedType(type);
+    const moduleIds={levels:'levels',retest:'retest',volume:'volume',derivatives:'derivatives',indicators:'indicators'};
+    let source=null;
+    if(category==='combos'){
+      const key=type.replace(/^combo_/,''),card=[...document.querySelectorAll('.combo-v3-card')].find(node=>node.dataset.combo===key);
+      source=card?.querySelector('svg.combo-v3-icon');
+    }
+    if(!source&&moduleIds[category])source=document.getElementById('home-tf-'+moduleIds[category])?.closest('.module-tile')?.querySelector('.tile-visual svg');
+    if(!source)source=document.querySelector('#nav-feed svg');
+    const thumb=document.createElement('span');thumb.className='event-thumb';thumb.setAttribute('aria-hidden','true');if(source)thumb.appendChild(source.cloneNode(true));return thumb;
+  }
   function renderFeed(){
     const q=document.getElementById('feed-search').value.trim().toLowerCase(),root=document.getElementById('feed-items-container');
     const groups=groupEvents(feedSignals.filter(sig=>(activeFeedTf==='All'||sig.timeframe===activeFeedTf)
@@ -1748,7 +1764,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const eventName=item=>{let name=item.signal_type==='builder_custom'&&item.strategy_name?item.strategy_name:eventLabel(item.signal_type);if(Number.isInteger(item.level_score)&&item.level_score>=0&&item.level_score<=12)name+=' · '+item.level_score+'/12';if(item.volume_multiple!=null&&Number.isFinite(Number(item.volume_multiple)))name+=' ×'+Number(item.volume_multiple).toFixed(1);return name;};
       const types=document.createElement('p');types.className='event-summary';types.textContent=Array.from(new Set(group.items.map(eventName))).join(' · ');
       const venues=document.createElement('p');venues.className='event-venues';const exchanges=[...new Set(group.items.map(item=>String(item.exchange||'').toUpperCase()))];const recentPrice=group.items.find(item=>item.price!=null&&Number.isFinite(Number(item.price))&&Number(item.price)>0);venues.textContent=exchanges.join(' · ')+'  /  '+Array.from(new Set(group.items.map(item=>String(item.timeframe||'').toUpperCase()))).join(', ')+(exchanges.length===1&&recentPrice?' · '+(currentLanguage()==='ru'?'Цена: ':'Price: ')+'$'+Number(recentPrice.price).toLocaleString(undefined,{maximumFractionDigits:8}):'');
-      summary.append(head,types,venues);block.appendChild(summary);
+      const copy=document.createElement('div');copy.className='event-copy';copy.append(head,types,venues);summary.append(eventThumbnail(group.items[0]),copy);block.appendChild(summary);
       const byExchange=new Map();for(const item of group.items){const ex=String(item.exchange||'').toUpperCase(),key=ex+'|'+item.symbol;if(!byExchange.has(key))byExchange.set(key,[]);byExchange.get(key).push(item);}
       for(const [marketKey,items] of byExchange){
         const ex=String(items[0].exchange||'').toUpperCase(),marketSymbol=items[0].symbol;
