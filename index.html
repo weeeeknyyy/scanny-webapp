@@ -229,6 +229,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   .tile-content button,.filter-card-setup { background:#2E1D52; border:1px solid rgba(192,132,252,.3); border-radius:999px; }
   .event-direction.long { color:#34D399; background:rgba(16,185,129,.16); border:1px solid rgba(52,211,153,.3); }
   .event-direction.short { color:#F87171; background:rgba(239,68,68,.16); border:1px solid rgba(248,113,113,.3); }
+  #nav-feed.has-unread::before { content:''; position:absolute; top:4px; left:calc(50% + 7px); width:6px; height:6px; border-radius:50%; background:#F59E0B; box-shadow:0 0 8px rgba(245,158,11,.6); }
 </style>
 </head>
 <body class="p-4">
@@ -1601,6 +1602,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let feedSignals=[];
   let feedLoading=false;
   let feedTimezone='local';
+  // Use individual signal identities: different coins can arrive after the
+  // same candle close, so a timestamp alone cannot represent what was seen.
+  const feedSeenStorage='scanny-feed-seen-v1:'+String(tg?.initDataUnsafe?.user?.id||'anonymous');
+  let feedSeen=[];
+  try { const saved=JSON.parse(localStorage.getItem(feedSeenStorage)||'[]'); if(Array.isArray(saved))feedSeen=saved.filter(x=>typeof x==='string').slice(-1000); } catch(_) {}
+  function feedIdentity(item){return JSON.stringify([item.event_ms,item.exchange,item.symbol,item.timeframe,item.signal_type,item.direction,item.strategy_name]);}
+  function updateFeedUnread(signals,seenNow=false){
+    const keys=signals.filter(item=>item&&item.event_ms!=null).map(feedIdentity);
+    if(seenNow){feedSeen=[...new Set([...feedSeen,...keys])].slice(-1000);try{localStorage.setItem(feedSeenStorage,JSON.stringify(feedSeen));}catch(_){}}
+    const known=new Set(feedSeen),nav=document.getElementById('nav-feed');
+    if(nav)nav.classList.toggle('has-unread',!seenNow&&keys.some(key=>!known.has(key)));
+  }
   try{if(localStorage.getItem('scanny-event-timezone')==='utc')feedTimezone='utc';}catch(_){}
   const eventLabels={combo_estimated_cascade:['Возможный каскад и откуп','Possible cascade and reversal'],combo_fake_pump:['Фейк-памп','Fake pump'],combo_quiet_accumulation:['Тихий набор','Quiet accumulation'],combo_rsi_knife:['Ловля ножа по RSI','RSI knife catch'],combo_trend_shift:['Тренд-шифт','Trend shift'],combo_bollinger_breakout:['Взрыв Боллинджера','Bollinger breakout'],combo_mtf_divergence:['MTF-дивергенция 15m + 1h','MTF divergence 15m + 1h'],combo_passenger_flush:['Сброс пассажиров','Passenger flush'],combo_absorption:['Аномальная абсорбция','Unusual absorption'],combo_long_squeeze:['Топливо для лонг-сквиза','Long-squeeze setup'],combo_short_squeeze:['Топливо для шорт-сквиза','Short-squeeze setup'],combo_level_compression:['Поджатие к уровню','Level compression'],combo_safe_retest:['Безопасный ретест','Safe retest'],combo_true_breakout:['Истинный пробой','True breakout'],alpha_relative:['Расхождение с BTC','BTC decoupling'],alpha_sector:['Секторный поток','Sector flow'],liquidation_spike:['Всплеск ликвидаций','Liquidation spike'],ema_cross:['Пересечение EMA 20/50','EMA 20/50 cross'],macd_cross:['Пересечение MACD','MACD cross'],macd_divergence:['MACD-дивергенция','MACD divergence'],retest:['Ретест','Retest'],breakout:['Пробой','Breakout'],approach:['Подход','Approach'],volume_anomaly:['Объём','Volume'],liquidity_grab:['Свип','Liquidity sweep'],high_funding:['Фандинг','Funding'],oi_spike:['Открытый интерес','Open interest'],divergence:['RSI-дивергенция','RSI divergence'],rsi_divergence:['RSI-дивергенция','RSI divergence'],squeeze:['Сжатие','Squeeze'],momentum:['Импульс','Momentum']};
   Object.assign(eventLabels,{
@@ -1646,7 +1659,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
   let homeSignals=[];
   async function fetchHomeEvents(){
-    try{homeSignals=await getSignalData();renderHomeEvents(homeSignals)}
+    try{homeSignals=await getSignalData();renderHomeEvents(homeSignals);updateFeedUnread(homeSignals,!document.getElementById('tab-feed').classList.contains('hidden'))}
     catch(_){const root=document.getElementById('home-recent-events');if(root)root.textContent='Не удалось загрузить события';}
   }
   async function fetchSignalsManual(manual=true){
@@ -1658,7 +1671,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     try{
       const data=await getSignalData(requestedTf);
       if(requestedTf!==activeFeedTf){setTimeout(()=>fetchSignalsManual(false),0);return;}
-      feedSignals=data;renderFeed();
+      feedSignals=data;renderFeed();updateFeedUnread(data,!document.getElementById('tab-feed').classList.contains('hidden'));
       if(requestedTf==='All'){homeSignals=data;renderHomeEvents(homeSignals);}
       status.textContent=(currentLanguage()==='ru'?'● Live · Обновлено: ':'● Live · Updated: ')+new Date().toLocaleTimeString();
     }catch(_){status.textContent=currentLanguage()==='ru'?'Не удалось обновить события. Нажмите ↻, чтобы повторить.':'Could not refresh events. Tap ↻ to retry.';}
