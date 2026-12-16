@@ -361,7 +361,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 <!-- ================= 3. TAB: СКРИНЕРЫ (4 МОДУЛЯ С ТФ) ================= -->
 <div id="tab-screeners" class="tab-content hidden design-screen">
   <div class="screen-heading"><span class="home-kicker" data-ui="filters_kicker">НАСТРОЙКИ СИГНАЛОВ</span><h2 data-i18n="nav_st">Фильтры</h2><p data-ui="filters_intro">Общие таймфреймы и отдельные настройки каждого модуля.</p></div>
-  <div class="builder-tabs" role="tablist" aria-label="Разделы фильтров"><button type="button" id="filters-modules-tab" role="tab" aria-selected="true" aria-controls="filters-modules">Модули и комбо</button><button type="button" id="filters-builder-tab" role="tab" aria-selected="false" aria-controls="filters-builder">Конструктор <span>PRO</span></button></div>
+  <div class="builder-tabs" role="tablist" aria-label="Разделы фильтров"><button type="button" id="filters-modules-tab" role="tab" aria-selected="true" aria-controls="filters-modules" data-ui="filters_modules_tab">Модули и комбо</button><button type="button" id="filters-builder-tab" role="tab" aria-selected="false" aria-controls="filters-builder"><span data-ui="filters_builder_tab" style="color:inherit;font-size:inherit;letter-spacing:inherit">Конструктор</span> <span>PRO</span></button></div>
   <div id="filters-modules" role="tabpanel" aria-labelledby="filters-modules-tab">
   <div class="filter-common"><h3 data-ui="common_timeframes">Общие таймфреймы</h3><p data-ui="common_help">Выбор применяется ко всем модулям.</p><div class="common-tfs" id="common-tfs">
     <button type="button" data-tf="15m" onclick="toggleCommonTf('15m')">15m</button><button type="button" data-tf="30m" onclick="toggleCommonTf('30m')">30m</button><button type="button" data-tf="1h" onclick="toggleCommonTf('1h')">1h</button><button type="button" data-tf="2h" onclick="toggleCommonTf('2h')">2h</button><button type="button" data-tf="4h" onclick="toggleCommonTf('4h')">4h</button>
@@ -414,7 +414,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <input type="range" min="1" max="100" value="70" id="weight-slider" oninput="updateWeight(this.value)" class="w-full slider-purple">
     </div>
     <div>
-      <div class="flex justify-between items-center mb-1 text-xs"><span class="text-gray-300">Минимальный вес уровня</span><span id="level-score-v3-val" class="font-mono font-bold text-purple-300">9 / 12</span></div>
+      <div class="flex justify-between items-center mb-1 text-xs"><label for="level-score-v3" class="text-gray-300" data-ui="minimum_level_score">Минимальная сила уровня</label><span id="level-score-v3-val" class="font-mono font-bold text-purple-300">9 / 12</span></div>
       <input type="range" min="5" max="12" step="1" value="9" id="level-score-v3" oninput="updateLevelScoreV3(this.value)" class="w-full slider-purple" aria-label="Минимальный вес уровня">
       <details class="signal-explanation"><summary data-ui="level_volume_help">Как учитывается объём?</summary><p data-ui="level_volume_note">Объёмный балл начисляется, если на двух из трёх последних касаний объём не меньше 1,8× среднего за предыдущие 20 свечей. Профиль объёма по ценам не используется.</p></details>
     </div>
@@ -435,7 +435,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <details id="module-card-retest" class="filter-module">
     <summary><span class="filter-card-index">02 / RETEST</span><span class="filter-card-icon" aria-hidden="true"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M10 55H70" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/><path d="M12 20C26 20 24 48 40 48S54 25 68 25" fill="none" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/></svg></span><span class="filter-card-title" data-i18n="retest_title">Ретест уровней</span><span class="filter-card-frames">—</span><span class="filter-card-footer"><span class="filter-card-setup" data-i18n="btn_setup">Настроить</span><span class="filter-card-status">—</span></span></summary><div class="filter-content">
       <p id="base-turnover-retest" class="screen-note" role="status"></p>
-      <label class="text-xs">Таймфреймы ретеста</label>
+      <label class="text-xs" data-ui="retest_timeframes">Таймфреймы ретеста</label>
       <div class="flex flex-wrap gap-1.5" id="tf-pills-retest">
         <button type="button" class="tf-btn-retest" data-tf="15m" onclick="toggleModuleTf('retest','15m')">15m</button>
         <button type="button" class="tf-btn-retest" data-tf="30m" onclick="toggleModuleTf('retest','30m')">30m</button>
@@ -448,7 +448,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <input type="checkbox" id="ev-retest" checked class="w-4 h-4 rounded text-purple-600">
       </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_retest">Первый возврат к уровню после пробоя и ухода цены.</p></details>
       <p id="retest-history-availability" class="screen-note" role="status"></p>
-      <div><label for="retest-score-v30" class="text-xs">Минимальная сила уровня</label> <span id="retest-score-v30-val">9 / 12</span>
+      <div><label for="retest-score-v30" class="text-xs" data-ui="minimum_level_score">Минимальная сила уровня</label> <span id="retest-score-v30-val">9 / 12</span>
         <input type="range" min="5" max="12" step="1" value="9" id="retest-score-v30" oninput="updateRetestScore(this.value)" class="w-full slider-purple"></div>
       <p id="module-error-retest" class="field-error" role="status"></p>
       <button type="button" id="save-retest-btn" class="secondary-save" onclick="saveModule('retest')" data-ui="save">Сохранить</button>
@@ -826,7 +826,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   Object.assign(uiCopy.en,{level_volume_help:'How is volume scored?',level_volume_note:'The volume point requires at least two of the last three touches to have volume at least 1.8× the previous 20-candle average. Volume profile by price is not used.'});
   Object.assign(uiCopy.ru,{signal_help:'Что это?',help_breakout:'Цена пробивает область поддержки или сопротивления.',help_approach:'Цена приближается к найденному уровню.',help_retest:'Первый возврат к уровню после пробоя и ухода цены.',help_volume:'Объём заметно превышает обычный для этого рынка.',help_sweep:'Цена проходит область ликвидности и возвращается обратно.',help_oi:'Открытый интерес меняется сильнее обычного.',help_funding:'Ставка финансирования достигает экстремального значения.',help_rsi:'Движение цены расходится с движением RSI.',help_squeeze:'Волатильность сжимается, указывая на возможное сильное движение.',help_ema:'EMA 20 пересекает EMA 50 на закрытой свече.',help_macd_cross:'Линия MACD пересекает сигнальную линию на закрытой свече.',help_macd_div:'Цена и MACD расходятся на подтверждённых локальных экстремумах.'});
   Object.assign(uiCopy.en,{signal_help:'What is this?',help_breakout:'Price breaks through a support or resistance area.',help_approach:'Price approaches a detected level.',help_retest:'The first return to a level after a breakout and a move away.',help_volume:'Volume is significantly above the usual level for this market.',help_sweep:'Price moves through a liquidity area and returns.',help_oi:'Open interest changes more than usual.',help_funding:'The funding rate reaches an extreme value.',help_rsi:'Price movement diverges from RSI.',help_squeeze:'Volatility contracts, indicating a possible strong move.',help_ema:'EMA 20 crosses EMA 50 on a closed candle.',help_macd_cross:'The MACD line crosses its signal line on a closed candle.',help_macd_div:'Price and MACD diverge at confirmed local extremes.'});
-  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();}
+  Object.assign(uiCopy.ru,{filters_modules_tab:'Модули и комбо',filters_builder_tab:'Конструктор',minimum_level_score:'Минимальная сила уровня',retest_timeframes:'Таймфреймы ретеста'});
+  Object.assign(uiCopy.en,{filters_modules_tab:'Modules and combos',filters_builder_tab:'Builder',minimum_level_score:'Minimum level strength',retest_timeframes:'Retest timeframes'});
+  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const score=document.getElementById('level-score-v3');if(score)score.setAttribute('aria-label',uiCopy[lang].minimum_level_score);const tabs=document.querySelector('.builder-tabs[role="tablist"]');if(tabs)tabs.setAttribute('aria-label',lang==='ru'?'Разделы фильтров':'Filter sections');const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
   const translations = {
