@@ -1842,7 +1842,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }
     const events = Array.from(grouped.values()).slice(0, 3);
     root.replaceChildren();
-    if (!events.length) { const p=document.createElement('p');p.className='home-empty';p.textContent='Пока нет событий по выбранным настройкам';root.appendChild(p);return; }
+    if (!events.length) { const p=document.createElement('p');p.className='home-empty';p.textContent=currentLanguage()==='ru'?'Пока нет событий по выбранным настройкам':'No events match the current settings yet';root.appendChild(p);return; }
     for (const event of events) {
       const row=document.createElement('div');row.className='home-event';
       const left=document.createElement('div'), title=document.createElement('b'), subtitle=document.createElement('small');
