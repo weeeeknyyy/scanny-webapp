@@ -54,7 +54,11 @@
     const name=document.createElement('h4');name.textContent=record.strategy.name;card.append(name);
     const details=document.createElement('p');
     const isV30=record.strategy.version===3;
-    details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+(isV30?record.strategy.timeframes.join(', '):record.strategy.trigger.timeframe);
+    const minutes=record.strategy.cooldown_minutes;
+    const cooldown=Number.isInteger(minutes)&&minutes>0
+      ? [Math.floor(minutes/60)?Math.floor(minutes/60)+' ч':'',minutes%60?minutes%60+' мин':''].filter(Boolean).join(' ')
+      : '—';
+    details.textContent=record.strategy.scope.exchanges.map(x=>x.toUpperCase()).join(' · ')+' / '+(isV30?record.strategy.timeframes.join(', '):record.strategy.trigger.timeframe)+' · Кулдаун: '+cooldown;
     card.append(details);
     const tags=document.createElement('div');tags.className='builder-condition-tags';
     const context=record.strategy.context;
@@ -67,7 +71,7 @@
     }
     if(isV30){
       for(const [index,step] of [record.strategy.first,record.strategy.second].entries()){
-        if(!step)continue;if(index)labels.push('Затем');
+        if(!step)continue;if(index)labels.push('→');
         for(const group of step.groups)labels.push(group.any_of.map(condition=>{const title=({level:'Уровень',retest:'Ретест',volume:'Объём',futures:'Деривативы',technical:'Индикаторы'}[condition.kind]||condition.kind);if(condition.kind==='level')return title+' ≥ '+condition.min_score+'/12';if(condition.kind==='retest')return title+' · '+condition.wait_bars+' св.';if(condition.kind==='volume'&&condition.event==='spike')return 'RVOL ≥ '+condition.rvol+'×';if(condition.kind==='technical'&&condition.event==='ema_position')return 'EMA '+condition.ema;return title;}).join(' или '));
       }
     }else{
@@ -75,7 +79,14 @@
       labels.push((triggerNames[trigger.kind]||'Сигнал')+(trigger.divergence?' ≥ '+trigger.divergence.quorum:'')+' · '+trigger.timeframe.toUpperCase());
       (record.strategy.conditions||[]).forEach(c=>labels.push(conditionLabel(c)));
     }
-    labels.forEach(label=>{const tag=document.createElement('span');tag.textContent=label;tags.append(tag)});
+    labels.forEach((label,index)=>{
+      if(index && label!=='→' && labels[index-1]!=='→'){
+        const separator=document.createElement('span');separator.className='builder-separator';separator.textContent='+';separator.setAttribute('aria-hidden','true');tags.append(separator);
+      }
+      const tag=document.createElement('span');tag.textContent=label;
+      if(label==='→'){tag.className='builder-separator';tag.setAttribute('aria-label','Затем');}
+      tags.append(tag);
+    });
     card.append(tags);
     const state=document.createElement('p');state.className='builder-warning';
     state.textContent=record.execution_available?'Сохранена':'Сохранена · исполнение пока недоступно';card.append(state);
