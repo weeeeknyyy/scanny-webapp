@@ -26,6 +26,32 @@
       default:return 'Условие'+tf;
     }
   }
+  function conditionLabelV30(c){
+    const value=(n,suffix='')=>typeof n==='number'&&Number.isFinite(n)?String(n)+suffix:'—';
+    const confluence=()=>Array.isArray(c.confluences)&&c.confluences.length
+      ? ' · '+c.confluences.map(x=>({ema50:'EMA 50',ema200:'EMA 200',hvn:'HVN'}[x]||x)).join(', '):'';
+    if(c.kind==='level')return ({approach:'Подход',breakout:'Пробой',daily_weekly_extreme:'Дневной / недельный экстремум'}[c.event]||'Уровень')+' ≥ '+value(c.min_score)+'/12'+confluence();
+    if(c.kind==='retest')return 'Ретест · '+value(c.wait_bars,' св.')+confluence();
+    if(c.kind==='volume'){
+      if(c.event==='spike')return 'RVOL ≥ '+value(c.rvol,'×');
+      if(c.event==='sweep')return 'Свип · '+value(c.lookback,' св.');
+      return 'Объём у уровня · HVN';
+    }
+    if(c.kind==='futures')return ({
+      oi_growth:'Рост OI ≥ '+value(c.oi_growth_pct,'%'),
+      oi_drop:'Снижение OI ≤ '+value(c.oi_drop_pct,'%'),
+      funding_extreme:'Фандинг ±'+value(c.funding_pct,'%'),
+      oi_price_divergence:'Расхождение цены и OI',
+      top_trader_ratio:'Топ-трейдеры > '+value(c.top_trader_pct,'%')
+    })[c.event]||'Деривативы';
+    if(c.kind==='technical')return ({
+      rsi_divergence:'Дивергенция RSI · '+value(c.rsi_extreme),
+      rsi_zone:'Зона RSI · '+value(c.rsi_extreme),
+      squeeze:'TTM Squeeze · '+value(c.squeeze_bars,' св.'),
+      ema_position:({'above':'Цена выше ','below':'Цена ниже ','retest':'Ретест '}[c.ema_position]||'')+'EMA '+value(c.ema)
+    })[c.event]||'Индикаторы';
+    return 'Условие';
+  }
   let requestId=0;
   const base=window.location.hostname.includes('github.io')?'https://157.228.127.251.nip.io':'';
   async function request(path,method='GET',body){
@@ -72,7 +98,7 @@
     if(isV30){
       for(const [index,step] of [record.strategy.first,record.strategy.second].entries()){
         if(!step)continue;if(index)labels.push('→');
-        for(const group of step.groups)labels.push(group.any_of.map(condition=>{const title=({level:'Уровень',retest:'Ретест',volume:'Объём',futures:'Деривативы',technical:'Индикаторы'}[condition.kind]||condition.kind);if(condition.kind==='level')return title+' ≥ '+condition.min_score+'/12';if(condition.kind==='retest')return title+' · '+condition.wait_bars+' св.';if(condition.kind==='volume'&&condition.event==='spike')return 'RVOL ≥ '+condition.rvol+'×';if(condition.kind==='technical'&&condition.event==='ema_position')return 'EMA '+condition.ema;return title;}).join(' или '));
+        for(const group of step.groups)labels.push(group.any_of.map(conditionLabelV30).join(' или '));
       }
     }else{
       const trigger=record.strategy.trigger;
