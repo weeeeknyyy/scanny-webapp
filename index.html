@@ -783,6 +783,27 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 <script>
   const tg = window.Telegram?.WebApp;
+  // An old or invalid Telegram launch cannot be renewed in place. Keep any
+  // unsaved edits visible and tell the user how to obtain fresh launch data.
+  const scannyFetch = window.fetch.bind(window);
+  window.fetch = async (input, options) => {
+    const response = await scannyFetch(input, options);
+    const headers = new Headers(options?.headers || (input instanceof Request ? input.headers : undefined));
+    if (response.status === 401 && headers.has('X-Telegram-Init-Data')) {
+      let notice = document.getElementById('telegram-auth-notice');
+      if (!notice) {
+        notice = document.createElement('div');
+        notice.id = 'telegram-auth-notice';
+        notice.setAttribute('role', 'alert');
+        notice.style.cssText = 'position:fixed;z-index:10000;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;padding:14px 16px;border:1px solid #a87af1;border-radius:16px;background:#241736;color:#fff;box-shadow:0 6px 24px #0009;font-size:13px;line-height:1.4';
+        document.body.append(notice);
+      }
+      notice.textContent = currentLanguage() === 'ru'
+        ? 'Не удалось подтвердить вход. Закройте Mini App и снова откройте его через бота.'
+        : 'Unable to verify your session. Close the Mini App and reopen it from the bot.';
+    }
+    return response;
+  };
   if (tg) {
     tg.expand();
     tg.ready();
