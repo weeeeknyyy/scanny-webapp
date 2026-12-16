@@ -400,11 +400,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <label class="flex items-center justify-between p-2 rounded-xl bg-purple-950/40 border border-purple-900/30 text-xs">
         <span data-i18n="lbl_brk">Пробой уровня</span>
         <input type="checkbox" id="ev-breakout" checked class="w-4 h-4 rounded text-purple-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Цена пробивает область поддержки или сопротивления.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_breakout">Цена пробивает область поддержки или сопротивления.</p></details>
       <label class="flex items-center justify-between p-2 rounded-xl bg-purple-950/40 border border-purple-900/30 text-xs">
         <span data-i18n="lbl_app">Подход к уровню</span>
         <input type="checkbox" id="ev-approach" class="w-4 h-4 rounded text-purple-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Цена приближается к найденному уровню.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_approach">Цена приближается к найденному уровню.</p></details>
     </div>
     <div hidden>
       <div class="flex justify-between items-center mb-1 text-xs">
@@ -446,7 +446,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <label class="flex items-center justify-between p-2 rounded-xl bg-purple-950/40 border border-purple-900/30 text-xs">
         <span data-i18n="lbl_ret">Ретест пробитого уровня</span>
         <input type="checkbox" id="ev-retest" checked class="w-4 h-4 rounded text-purple-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Первый возврат к уровню после пробоя и ухода цены.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_retest">Первый возврат к уровню после пробоя и ухода цены.</p></details>
       <p id="retest-history-availability" class="screen-note" role="status"></p>
       <div><label for="retest-score-v30" class="text-xs">Минимальная сила уровня</label> <span id="retest-score-v30-val">9 / 12</span>
         <input type="range" min="5" max="12" step="1" value="9" id="retest-score-v30" oninput="updateRetestScore(this.value)" class="w-full slider-purple"></div>
@@ -484,12 +484,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <label class="flex items-center justify-between p-2 rounded-xl bg-blue-950/40 border border-blue-900/30 text-xs">
         <span data-i18n="lbl_vsp">Аномальный всплеск объема (Volume Spike)</span>
         <input type="checkbox" id="ev-vol-anomaly" checked class="w-4 h-4 rounded text-blue-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Объём заметно превышает обычный для этого рынка.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_volume">Объём заметно превышает обычный для этого рынка.</p></details>
       <p id="volume-15m-availability" class="screen-note" role="status"></p>
       <label class="flex items-center justify-between p-2 rounded-xl bg-blue-950/40 border border-blue-900/30 text-xs">
         <span data-i18n="lbl_lgb">Захват ликвидности (Liquidity Grab / Stop Hunt)</span>
         <input type="checkbox" id="ev-liq-grab" checked class="w-4 h-4 rounded text-blue-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Цена проходит область ликвидности и возвращается обратно.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_sweep">Цена проходит область ликвидности и возвращается обратно.</p></details>
       <p id="sweep-delta-availability" class="screen-note" role="status"></p>
     </div>
   <p id="module-error-volume" class="field-error" role="status"></p><button type="button" id="save-volume-btn" class="secondary-save" onclick="saveModule('volume')" data-ui="save">Сохранить</button></div></details>
@@ -521,12 +521,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <label class="flex items-center justify-between p-2 rounded-xl bg-amber-950/40 border border-amber-900/30 text-xs">
         <span data-i18n="lbl_oi">Аномалии Открытого интереса (OI Spike)</span>
         <input type="checkbox" id="ev-oi-anomaly" checked class="w-4 h-4 rounded text-amber-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Открытый интерес меняется сильнее обычного.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_oi">Открытый интерес меняется сильнее обычного.</p></details>
       <p id="oi-v3-availability" class="screen-note" role="status"></p>
       <label class="flex items-center justify-between p-2 rounded-xl bg-amber-950/40 border border-amber-900/30 text-xs">
         <span data-i18n="lbl_fnd">Экстремальный фандинг (Funding Rate Alert)</span>
         <input type="checkbox" id="ev-funding-anomaly" checked class="w-4 h-4 rounded text-amber-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Ставка финансирования достигает экстремального значения.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_funding">Ставка финансирования достигает экстремального значения.</p></details>
       <p id="funding-v3-availability" class="screen-note" role="status"></p>
     </div>
   <p id="module-error-derivatives" class="field-error" role="status"></p><button type="button" id="save-derivatives-btn" class="secondary-save" onclick="saveModule('derivatives')" data-ui="save">Сохранить</button></div></details>
@@ -574,15 +574,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs">
         <span data-i18n="lbl_rsi">RSI-дивергенции</span>
         <input type="checkbox" id="ev-rsi-div" checked class="w-4 h-4 rounded text-pink-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Движение цены расходится с движением RSI.</p></details>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_rsi">Движение цены расходится с движением RSI.</p></details>
       </div>
       <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs">
         <span data-i18n="lbl_sqz">Сжатие волатильности (Bollinger Squeeze)</span>
         <input type="checkbox" id="ev-squeeze" checked class="w-4 h-4 rounded text-pink-600">
-      </label><details class="signal-explanation"><summary>Что это?</summary><p>Волатильность сжимается, указывая на возможное сильное движение.</p></details>
-      <div><label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="ema_cross">Пересечение EMA 20/50</span><input type="checkbox" id="ev-ema-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>EMA 20 пересекает EMA 50 на закрытой свече.</p></details>
-      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_cross">Пересечение MACD 12/26/9</span><input type="checkbox" id="ev-macd-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>Линия MACD пересекает сигнальную линию на закрытой свече.</p></details>
-      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_div">MACD-дивергенция</span><input type="checkbox" id="ev-macd-div" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary>Что это?</summary><p>Цена и MACD расходятся на подтверждённых локальных экстремумах.</p></details></div>
+      </label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_squeeze">Волатильность сжимается, указывая на возможное сильное движение.</p></details>
+      <div><label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="ema_cross">Пересечение EMA 20/50</span><input type="checkbox" id="ev-ema-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_ema">EMA 20 пересекает EMA 50 на закрытой свече.</p></details>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_cross">Пересечение MACD 12/26/9</span><input type="checkbox" id="ev-macd-cross" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_macd_cross">Линия MACD пересекает сигнальную линию на закрытой свече.</p></details>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-pink-950/40 border border-pink-900/30 text-xs"><span data-ui="macd_div">MACD-дивергенция</span><input type="checkbox" id="ev-macd-div" class="w-4 h-4 rounded text-pink-600"></label><details class="signal-explanation"><summary data-ui="signal_help">Что это?</summary><p data-ui="help_macd_div">Цена и MACD расходятся на подтверждённых локальных экстремумах.</p></details></div>
     </div>
   <p id="module-error-indicators" class="field-error" role="status"></p><button type="button" id="save-indicators-btn" class="secondary-save" onclick="saveModule('indicators')" data-ui="save">Сохранить</button></div></details>
 
@@ -824,6 +824,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   function currentLanguage(){return document.getElementById('lang-toggle')?.checked?'ru':'en';}
   Object.assign(uiCopy.ru,{level_volume_help:'Как учитывается объём?',level_volume_note:'Объёмный балл начисляется, если на двух из трёх последних касаний объём не меньше 1,8× среднего за предыдущие 20 свечей. Профиль объёма по ценам не используется.'});
   Object.assign(uiCopy.en,{level_volume_help:'How is volume scored?',level_volume_note:'The volume point requires at least two of the last three touches to have volume at least 1.8× the previous 20-candle average. Volume profile by price is not used.'});
+  Object.assign(uiCopy.ru,{signal_help:'Что это?',help_breakout:'Цена пробивает область поддержки или сопротивления.',help_approach:'Цена приближается к найденному уровню.',help_retest:'Первый возврат к уровню после пробоя и ухода цены.',help_volume:'Объём заметно превышает обычный для этого рынка.',help_sweep:'Цена проходит область ликвидности и возвращается обратно.',help_oi:'Открытый интерес меняется сильнее обычного.',help_funding:'Ставка финансирования достигает экстремального значения.',help_rsi:'Движение цены расходится с движением RSI.',help_squeeze:'Волатильность сжимается, указывая на возможное сильное движение.',help_ema:'EMA 20 пересекает EMA 50 на закрытой свече.',help_macd_cross:'Линия MACD пересекает сигнальную линию на закрытой свече.',help_macd_div:'Цена и MACD расходятся на подтверждённых локальных экстремумах.'});
+  Object.assign(uiCopy.en,{signal_help:'What is this?',help_breakout:'Price breaks through a support or resistance area.',help_approach:'Price approaches a detected level.',help_retest:'The first return to a level after a breakout and a move away.',help_volume:'Volume is significantly above the usual level for this market.',help_sweep:'Price moves through a liquidity area and returns.',help_oi:'Open interest changes more than usual.',help_funding:'The funding rate reaches an extreme value.',help_rsi:'Price movement diverges from RSI.',help_squeeze:'Volatility contracts, indicating a possible strong move.',help_ema:'EMA 20 crosses EMA 50 on a closed candle.',help_macd_cross:'The MACD line crosses its signal line on a closed candle.',help_macd_div:'Price and MACD diverge at confirmed local extremes.'});
   function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
