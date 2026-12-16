@@ -1196,7 +1196,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const list=document.getElementById('coin-list');list.classList.toggle('is-grid',coinView==='grid');list.replaceChildren();
     if(!marketCache[activeExchange])return;
     const items=currentMarketItems();
-    document.getElementById('market-status').textContent=items.length ? (currentLanguage()==='ru'?`Монет: ${items.length} · Выбрано: ${exchangeSettings[activeExchange].coins.length}`:`Coins: ${items.length} · Selected: ${exchangeSettings[activeExchange].coins.length}`) : (currentLanguage()==='ru'?'В этой категории монет пока нет.':'No coins in this category yet.');
+    const selectedCount=activeCoinsMode==='all'?marketCache[activeExchange].top.length:exchangeSettings[activeExchange].coins.length;
+    document.getElementById('market-status').textContent=items.length ? (currentLanguage()==='ru'?`Монет: ${items.length} · Выбрано: ${selectedCount}`:`Coins: ${items.length} · Selected: ${selectedCount}`) : (currentLanguage()==='ru'?'В этой категории монет пока нет.':'No coins in this category yet.');
     for(const item of items){
       const row=document.createElement('label');row.className='coin-row';
       const input=document.createElement('input');input.type='checkbox';input.value=item.symbol;input.checked=activeCoinsMode==='all'||exchangeSettings[activeExchange].coins.includes(item.symbol);input.disabled=activeCoinsMode==='all';
