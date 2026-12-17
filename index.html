@@ -1733,7 +1733,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
   let homeSignals=[];
   async function fetchHomeEvents(){
-    try{homeSignals=await getSignalData();renderHomeEvents(homeSignals);updateFeedUnread(homeSignals,!document.getElementById('tab-feed').classList.contains('hidden'))}
+    try{homeSignals=await getSignalData();renderHomeEvents(homeSignals);updateFeedUnread(homeSignals,false)}
     catch(_){const root=document.getElementById('home-recent-events');if(root)root.textContent=currentLanguage()==='ru'?'Не удалось загрузить события':'Could not load events';}
   }
   async function fetchSignalsManual(manual=true){
@@ -1745,7 +1745,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     try{
       const data=await getSignalData(requestedTf);
       if(requestedTf!==activeFeedTf){setTimeout(()=>fetchSignalsManual(false),0);return;}
-      feedSignals=data;updateFeedUnread(data,!document.getElementById('tab-feed').classList.contains('hidden'));
+      feedSignals=data;updateFeedUnread([...homeSignals,...data],false);
       if(requestedTf==='All'){homeSignals=data;renderHomeEvents(homeSignals);}
       status.textContent=(currentLanguage()==='ru'?'● Live · Обновлено: ':'● Live · Updated: ')+new Date().toLocaleTimeString();
     }catch(_){
@@ -1813,6 +1813,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const groups=groupEvents(feedSignals.filter(sig=>(activeFeedTf==='All'||sig.timeframe===activeFeedTf)
       &&(activeFeedType==='all'||feedType(sig.signal_type)===activeFeedType)))
       .filter(group=>!q||group.items.some(sig=>String(sig.symbol||'').toLowerCase().includes(q)||String(sig.group_symbol||'').toLowerCase().includes(q)));
+    if(!document.getElementById('tab-feed').classList.contains('hidden')){
+      updateFeedUnread(groups.flatMap(group=>group.items),true);
+      updateFeedUnread([...homeSignals,...feedSignals],false);
+    }
     root.replaceChildren();
     if(!groups.length){const empty=document.createElement('div');empty.className='event-empty';if(feedLoading){empty.textContent=currentLanguage()==='ru'?'Загружаем события…':'Loading events…';root.appendChild(empty);return;}empty.append(document.createTextNode(currentLanguage()==='ru'?'Событий по текущим настройкам пока нет.':'No events match the current settings yet.'));const btn=document.createElement('button');btn.type='button';btn.textContent=currentLanguage()==='ru'?'Проверить фильтры →':'Check filters →';btn.onclick=()=>switchTab('screeners');empty.appendChild(btn);root.appendChild(empty);return;}
     for(const group of groups){
