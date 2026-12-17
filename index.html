@@ -830,7 +830,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   Object.assign(uiCopy.en,{filters_modules_tab:'Modules and combos',filters_builder_tab:'Builder',minimum_level_score:'Minimum level strength',retest_timeframes:'Retest timeframes'});
   Object.assign(uiCopy.ru,{builder_kicker:'PRO / КОНСТРУКТОР',builder_title:'Мои связки',builder_intro:'Собирайте условия для персональных сигналов.',builder_create:'+ Создать',builder_welcome:'Конструктор стратегий',builder_welcome_description:'Собирайте собственные цепочки условий и индикаторов.',builder_presets:'Быстрые шаблоны',builder_import_title:'Импорт по коду',builder_import:'Импортировать',builder_bot_title:'Уведомления конструктора',builder_bot_description:'Откройте бота и нажмите «Запустить», чтобы получать сигналы своих связок.',builder_bot_link:'Открыть бота конструктора ↗',builder_retry:'Повторить'});
   Object.assign(uiCopy.en,{builder_kicker:'PRO / BUILDER',builder_title:'My strategies',builder_intro:'Combine conditions for personal signals.',builder_create:'+ Create',builder_welcome:'Strategy builder',builder_welcome_description:'Build your own sequences of conditions and indicators.',builder_presets:'Quick presets',builder_import_title:'Import by code',builder_import:'Import',builder_bot_title:'Builder notifications',builder_bot_description:'Open the bot and press Start to receive your strategy signals.',builder_bot_link:'Open the builder bot ↗',builder_retry:'Retry'});
-  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const score=document.getElementById('level-score-v3');if(score)score.setAttribute('aria-label',uiCopy[lang].minimum_level_score);const tabs=document.querySelector('.builder-tabs[role="tablist"]');if(tabs)tabs.setAttribute('aria-label',lang==='ru'?'Разделы фильтров':'Filter sections');const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();const code=document.getElementById("builder-code");if(code)code.setAttribute("aria-label",lang==="ru"?"Код связки":"Strategy code");window.scannyBuilder?.refreshLanguage?.();}
+  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const score=document.getElementById('level-score-v3');if(score)score.setAttribute('aria-label',uiCopy[lang].minimum_level_score);const tabs=document.querySelector('.builder-tabs[role="tablist"]');if(tabs)tabs.setAttribute('aria-label',lang==='ru'?'Разделы фильтров':'Filter sections');const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfilePlan();renderProfileExpiry();const code=document.getElementById("builder-code");if(code)code.setAttribute("aria-label",lang==="ru"?"Код связки":"Strategy code");window.scannyBuilder?.refreshLanguage?.();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
   const translations = {
@@ -994,6 +994,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let activeCoinsMode = 'all';
   let activeMarketCategory = 'top';
   let currentPlan = 'starter';
+  let profilePlanInfo=null;
+  function renderProfilePlan(){
+    if(!profilePlanInfo)return;
+    const ru=currentLanguage()==='ru',plan=profilePlanInfo.plan;
+    const label=({trial:ru?'Триал':'Trial',starter:'Starter',trader:'Trader',pro:'Pro',free_marketing:ru?'Бесплатный':'Free'}[plan]||plan);
+    const profile=document.getElementById('profile-plan');if(profile)profile.textContent=label;
+    const badge=document.getElementById('top-plan-badge');if(badge){const days=profilePlanInfo.days;badge.textContent=plan==='trial'&&Number.isFinite(days)?(ru?`Триал: ${days} дн.`:`Trial: ${days} ${days===1?'day':'days'}`):label.toUpperCase();}
+  }
   function showProfilePlans(){const section=document.getElementById('profile-plans');if(section){section.scrollIntoView({behavior:'smooth',block:'start'});section.focus({preventScroll:true});}}
   let profileExpiration = null;
   function renderProfileExpiry(){
@@ -1985,14 +1993,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         document.getElementById('ref-progress').value=Math.min(days,7);
         document.getElementById('ref-progress-wrap').hidden=false;
       }
-      if (user.days_left !== undefined) {
-        const badge = document.getElementById('top-plan-badge');
-        badge.textContent = user.plan === 'trial' ? `Триал: ${user.days_left} дн.` : (user.plan || '').toUpperCase();
-      }
-      
       currentPlan = user.plan || 'starter';
       document.getElementById('user-avatar-initials')?.classList.toggle('is-free',currentPlan==='free_marketing');
-      const profilePlan=document.getElementById('profile-plan');if(profilePlan)profilePlan.textContent=({trial:'Триал',starter:'Starter',trader:'Trader',pro:'Pro',free_marketing:'Бесплатный'}[currentPlan]||currentPlan);
+      profilePlanInfo={plan:currentPlan,days:typeof user.days_left==='number'&&Number.isFinite(user.days_left)?user.days_left:null};renderProfilePlan();
       profileExpiration=typeof user.expires_at==='string'?user.expires_at:null;renderProfileExpiry();
       if (user.settings && user.settings.length > 0) {
         const s = user.settings[user.settings.length - 1];
