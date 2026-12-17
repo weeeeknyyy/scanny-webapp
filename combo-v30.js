@@ -175,8 +175,8 @@
     }catch(_){error.textContent=tr('Не удалось загрузить настройки комбо.','Could not load combo settings.');retry.hidden=false;}
   }
   async function save(key=null){
-    if(!draft||saving||key!==null&&!Object.prototype.hasOwnProperty.call(draft,key))return false;const snapshot=key===null?clone(draft):clone(saved),button=el('combo-v3-save'),error=el('combo-v3-error');if(key!==null)snapshot[key]=clone(draft[key]);saving=true;button.disabled=true;error.textContent='';
-    try{await postSettings('/api/settings/combos-v30',{config:snapshot});saved=clone(snapshot);changed();button.textContent=tr('Сохранено ✓','Saved ✓');window.showSavedToast?.();if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');setTimeout(()=>{saving=false;button.disabled=false;button.textContent=tr('Сохранить','Save');},2000);return true;
+    if(!draft||saving||key!==null&&!Object.prototype.hasOwnProperty.call(draft,key))return false;const snapshot=key===null?clone(draft):clone(draft[key]),button=el('combo-v3-save'),error=el('combo-v3-error');saving=true;button.disabled=true;error.textContent='';
+    try{await postSettings('/api/settings/combos-v30'+(key===null?'':'/'+encodeURIComponent(key)),{config:snapshot});if(key===null)saved=clone(snapshot);else saved[key]=clone(snapshot);changed();button.textContent=tr('Сохранено ✓','Saved ✓');window.showSavedToast?.();if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');setTimeout(()=>{saving=false;button.disabled=false;button.textContent=tr('Сохранить','Save');},2000);return true;
     }catch(err){saving=false;button.disabled=false;error.textContent=err?.message==='COMMON_SAVE_IN_PROGRESS'?settingsBusyMessage():tr('Не удалось сохранить. Попробуйте ещё раз.','Could not save. Try again.');return false;}
   }
   window.comboV3={dirty:()=>dirty,save,closeSheet:closeComboSheet,discard:()=>{if(saved){draft=clone(saved);dirty=false;render();}},render,
