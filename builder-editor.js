@@ -3,6 +3,7 @@
   'use strict';
   const translations={"Подход":"Approach","Пробой":"Breakout","Ретест":"Retest","Свип":"Sweep","Объём":"Volume","Мульти-дивергенция":"Multi-divergence","Наклон RSI":"RSI slope","Вес уровня":"Level score","Цена и EMA / VWAP":"Price and EMA / VWAP","Оборот свечи":"Candle turnover","Тело свечи":"Candle body","Изменение OI":"OI change","Фандинг":"Funding","Новая связка":"New strategy","Закрыть конструктор":"Close builder","Назад":"Back","Далее":"Next","Индикаторы":"Indicators","Минимум совпадений":"Minimum matches","Таймфрейм":"Timeframe","Минимум":"Minimum","Максимум":"Maximum","Направление":"Direction","Растёт":"Rising","Падает":"Falling","Минимальный вес":"Minimum score","Индикатор":"Indicator","Цена":"Price","Выше":"Above","Ниже":"Below","Порог ADX":"ADX threshold","Минимум RVOL, ×":"Minimum RVOL, ×","Минимум оборота, USDT":"Minimum turnover, USDT","Максимум тела свечи, %":"Maximum candle body, %","Минимальное изменение OI, %":"Minimum OI change, %","Максимальное изменение OI, %":"Maximum OI change, %","Удалить условие":"Remove condition","1 / Область сканирования":"1 / Scan scope","2 / Контекст":"2 / Context","3 / Триггер":"3 / Trigger","4 / Дополнительные фильтры":"4 / Additional filters","5 / Уведомления":"5 / Notifications","Сохранить":"Save","Название связки":"Strategy name","Биржи":"Exchanges","Пул монет":"Coin pool","Весь whitelist":"Entire whitelist","Топ-30":"Top 30","Волатильные альты":"Volatile altcoins","Лонг":"Long","Шорт":"Short","Оба":"Both","Контекст старшего таймфрейма":"Higher-timeframe context","Без контекста":"No context","Уровень":"Level","Сжатие":"Squeeze","Старший таймфрейм":"Higher timeframe","Минимальный вес уровня":"Minimum level score","Рабочий таймфрейм":"Working timeframe","Событие":"Event","Все выбранные фильтры должны выполняться. Можно добавить до четырёх условий.":"All selected filters must match. Up to four conditions can be added.","Добавить условие":"Add condition","Окно синхронизации":"Synchronization window","Одна свеча":"One candle","2 свечи":"2 candles","3 свечи":"3 candles","4 свечи":"4 candles","Кулдаун на монету":"Cooldown per coin","30 мин":"30 min","1 час":"1 hour","2 часа":"2 hours","4 часа":"4 hours","Приоритет":"Priority","Обычный":"Normal","Приоритетный":"High","Изменения применятся к включённой связке.":"Changes apply to the enabled strategy.","Новая связка сохраняется выключенной; её можно включить после сохранения.":"A new strategy is saved disabled and can be enabled afterwards.","Укажите название связки.":"Enter a strategy name.","Контекст должен быть на таймфрейме старше триггера.":"Context must use a higher timeframe than the trigger.","Минимум диапазона не может быть больше максимума.":"The range minimum cannot exceed its maximum.","Не удалось сохранить связку. Проверьте настройки и повторите.":"Could not save the strategy. Check its settings and retry.","Отменить несохранённые изменения связки?":"Discard unsaved strategy changes?"};
   const tr=text=>typeof currentLanguage==='function'&&currentLanguage()==='en'?(translations[text]||text):text;
+  Object.assign(translations,{'Доступность источников ещё не проверена.':'Data availability has not been checked yet.','Данные недоступны или проверяются: ':'Data unavailable or under review: ','Проверить источники':'Check sources'});
   const indicators=['rsi','macd_hist','stochastic','cci','mfi','obv','williams_r','ao'];
   const indicatorNames=['RSI','MACD','Stochastic','CCI','MFI','OBV','Williams %R','AO'];
   const exchanges=['binance','bybit','bingx','bitget'];
@@ -25,6 +26,14 @@
     function button(text,callback){const b=document.createElement('button');b.type='button';b.textContent=tr(text);b.addEventListener('click',callback);return b;}
     function heading(parent,text){const h=document.createElement('h4');h.textContent=tr(text);parent.append(h);}
     function note(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p);}
+    function sourceAvailability(features){
+      const sourceNote=document.createElement('p');sourceNote.setAttribute('role','status');
+      const caps=typeof featureCapabilities==='undefined'?null:featureCapabilities;
+      if(!caps)sourceNote.textContent=tr('Доступность источников ещё не проверена.');
+      else {const missing=draft.scope.exchanges.filter(ex=>features.some(feature=>caps.features?.[feature]?.[ex]?.available!==true));if(missing.length)sourceNote.textContent=tr('Данные недоступны или проверяются: ')+missing.map(ex=>ex.toUpperCase()).join(', ');}
+      main.append(sourceNote);
+      if(typeof loadFeatureAvailability==='function')main.append(button(tr('Проверить источники'),async()=>{await loadFeatureAvailability();if(dialog.isConnected)render();}));
+    }
     function choices(parent,text,values,current,change,multi=false){
       heading(parent,text);const box=document.createElement('div');box.className='builder-chips';
       values.forEach(([value,label])=>{const b=button(label,()=>change(value));b.setAttribute('aria-pressed',String(multi?current.includes(value):current===value));box.append(b)});parent.append(box);
@@ -72,10 +81,17 @@
       } else if(step===2){
         pick(main,tr('Рабочий таймфрейм'),draft.trigger,'timeframe',times.slice(0,2));
         choices(main,tr('Событие'),Object.entries(labels),draft.trigger.kind,kind=>{draft.trigger.kind=kind;draft.trigger.divergence=kind==='multi_divergence'?defaultDivergence():null;render()});
+        const features=['base_turnover_'+draft.trigger.timeframe+'_v3'];
+        if(draft.trigger.kind==='retest')features.push('retest_history_v30');
+        if(draft.trigger.kind==='sweep')features.push('taker_delta_v30');
+        if(draft.trigger.kind==='oi')features.push('futures_oi_usdt_v3','oi_candle_comparison_v3');
+        if(draft.trigger.kind==='volume'&&draft.trigger.timeframe==='15m')features.push('volume_spike_15m_v3');
+        sourceAvailability(features);
         if(draft.trigger.divergence)divergence(main,draft.trigger.divergence);
       } else if(step===3){
         note(main,tr('Все выбранные фильтры должны выполняться. Можно добавить до четырёх условий.'));draft.conditions.forEach((c,i)=>condition(main,c,i));
         if(draft.conditions.length<4)choices(main,tr('Добавить условие'),Object.entries(filters),null,kind=>{draft.conditions.push(defaults[kind]());render()});
+        const features=[];for(const condition of draft.conditions){if(condition.kind==='turnover')features.push('builder_quote_turnover');if(condition.kind==='funding')features.push('builder_funding_snapshot');if(condition.kind==='oi_change')features.push('oi_candle_comparison_v3');if(condition.kind==='multi_divergence')features.push('base_turnover_'+condition.timeframe+'_v3');}if(features.length)sourceAvailability(features);
       } else {
         pick(main,tr('Окно синхронизации'),draft,'synchronization_bars',[[1,tr('Одна свеча')],[2,tr('2 свечи')],[3,tr('3 свечи')],[4,tr('4 свечи')]]);
         pick(main,tr('Кулдаун на монету'),draft,'cooldown_minutes',[[30,tr('30 мин')],[60,tr('1 час')],[120,tr('2 часа')],[240,tr('4 часа')]]);
