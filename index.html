@@ -639,16 +639,16 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <button id="save-btn" hidden disabled></button>
   </div>
   <section id="filters-builder" role="tabpanel" aria-labelledby="filters-builder-tab" hidden>
-    <div class="builder-head"><div><span class="home-kicker">PRO / КОНСТРУКТОР</span><h3>Мои связки</h3><p>Собирайте условия для персональных сигналов.</p></div><div class="builder-head-actions"><span id="builder-count" class="builder-count"></span><button id="builder-create" class="secondary-save builder-create" type="button" hidden>+ Создать</button></div></div>
-    <div class="builder-welcome"><img src="./orca-mascot.png" alt="" aria-hidden="true"><div><strong>Конструктор стратегий</strong><p>Собирайте собственные цепочки условий и индикаторов.</p></div></div>
+    <div class="builder-head"><div><span class="home-kicker" data-ui="builder_kicker">PRO / КОНСТРУКТОР</span><h3 data-ui="builder_title">Мои связки</h3><p data-ui="builder_intro">Собирайте условия для персональных сигналов.</p></div><div class="builder-head-actions"><span id="builder-count" class="builder-count"></span><button id="builder-create" class="secondary-save builder-create" type="button" data-ui="builder_create" hidden>+ Создать</button></div></div>
+    <div class="builder-welcome"><img src="./orca-mascot.png" alt="" aria-hidden="true"><div><strong data-ui="builder_welcome">Конструктор стратегий</strong><p data-ui="builder_welcome_description">Собирайте собственные цепочки условий и индикаторов.</p></div></div>
     <div id="builder-status" class="builder-notice" role="status">Проверяем доступ…</div>
     <div id="builder-tools" class="builder-tools" hidden>
-      <h4>Быстрые шаблоны</h4><div id="builder-presets" class="builder-presets"></div>
-      <h4>Импорт по коду</h4><div class="builder-import"><input id="builder-code" type="text" maxlength="21" autocomplete="off" placeholder="SCAN-…" aria-label="Код связки"><button id="builder-import" type="button">Импортировать</button></div><p id="builder-tools-error" role="status"></p>
-      <h4>Уведомления конструктора</h4><p class="builder-bot-note">Откройте бота и нажмите «Запустить», чтобы получать сигналы своих связок.</p><a class="builder-bot-link" href="https://t.me/constructor_scanny_bot" target="_blank" rel="noopener noreferrer">Открыть бота конструктора ↗</a>
+      <h4 data-ui="builder_presets">Быстрые шаблоны</h4><div id="builder-presets" class="builder-presets"></div>
+      <h4 data-ui="builder_import_title">Импорт по коду</h4><div class="builder-import"><input id="builder-code" type="text" maxlength="21" autocomplete="off" placeholder="SCAN-…" aria-label="Код связки"><button id="builder-import" type="button" data-ui="builder_import">Импортировать</button></div><p id="builder-tools-error" role="status"></p>
+      <h4 data-ui="builder_bot_title">Уведомления конструктора</h4><p class="builder-bot-note" data-ui="builder_bot_description">Откройте бота и нажмите «Запустить», чтобы получать сигналы своих связок.</p><a class="builder-bot-link" href="https://t.me/constructor_scanny_bot" target="_blank" rel="noopener noreferrer" data-ui="builder_bot_link">Открыть бота конструктора ↗</a>
     </div>
     <div id="builder-list" class="builder-list"></div>
-    <button id="builder-retry" class="secondary-save" type="button" hidden>Повторить</button>
+    <button id="builder-retry" class="secondary-save" type="button" data-ui="builder_retry" hidden>Повторить</button>
   </section>
 </div>
 
@@ -828,7 +828,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   Object.assign(uiCopy.en,{signal_help:'What is this?',help_breakout:'Price breaks through a support or resistance area.',help_approach:'Price approaches a detected level.',help_retest:'The first return to a level after a breakout and a move away.',help_volume:'Volume is significantly above the usual level for this market.',help_sweep:'Price moves through a liquidity area and returns.',help_oi:'Open interest changes more than usual.',help_funding:'The funding rate reaches an extreme value.',help_rsi:'Price movement diverges from RSI.',help_squeeze:'Volatility contracts, indicating a possible strong move.',help_ema:'EMA 20 crosses EMA 50 on a closed candle.',help_macd_cross:'The MACD line crosses its signal line on a closed candle.',help_macd_div:'Price and MACD diverge at confirmed local extremes.'});
   Object.assign(uiCopy.ru,{filters_modules_tab:'Модули и комбо',filters_builder_tab:'Конструктор',minimum_level_score:'Минимальная сила уровня',retest_timeframes:'Таймфреймы ретеста'});
   Object.assign(uiCopy.en,{filters_modules_tab:'Modules and combos',filters_builder_tab:'Builder',minimum_level_score:'Minimum level strength',retest_timeframes:'Retest timeframes'});
-  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const score=document.getElementById('level-score-v3');if(score)score.setAttribute('aria-label',uiCopy[lang].minimum_level_score);const tabs=document.querySelector('.builder-tabs[role="tablist"]');if(tabs)tabs.setAttribute('aria-label',lang==='ru'?'Разделы фильтров':'Filter sections');const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();}
+  Object.assign(uiCopy.ru,{builder_kicker:'PRO / КОНСТРУКТОР',builder_title:'Мои связки',builder_intro:'Собирайте условия для персональных сигналов.',builder_create:'+ Создать',builder_welcome:'Конструктор стратегий',builder_welcome_description:'Собирайте собственные цепочки условий и индикаторов.',builder_presets:'Быстрые шаблоны',builder_import_title:'Импорт по коду',builder_import:'Импортировать',builder_bot_title:'Уведомления конструктора',builder_bot_description:'Откройте бота и нажмите «Запустить», чтобы получать сигналы своих связок.',builder_bot_link:'Открыть бота конструктора ↗',builder_retry:'Повторить'});
+  Object.assign(uiCopy.en,{builder_kicker:'PRO / BUILDER',builder_title:'My strategies',builder_intro:'Combine conditions for personal signals.',builder_create:'+ Create',builder_welcome:'Strategy builder',builder_welcome_description:'Build your own sequences of conditions and indicators.',builder_presets:'Quick presets',builder_import_title:'Import by code',builder_import:'Import',builder_bot_title:'Builder notifications',builder_bot_description:'Open the bot and press Start to receive your strategy signals.',builder_bot_link:'Open the builder bot ↗',builder_retry:'Retry'});
+  function updateNewLanguage(){const lang=currentLanguage();document.querySelectorAll('[data-ui]').forEach(el=>{const value=uiCopy[lang][el.dataset.ui];if(value)el.textContent=value;});const score=document.getElementById('level-score-v3');if(score)score.setAttribute('aria-label',uiCopy[lang].minimum_level_score);const tabs=document.querySelector('.builder-tabs[role="tablist"]');if(tabs)tabs.setAttribute('aria-label',lang==='ru'?'Разделы фильтров':'Filter sections');const search=document.getElementById('market-search');if(search)search.placeholder=lang==='ru'?'Поиск монеты':'Search coins';renderExchangeCards();renderMarket();renderFeed();updateHomeProfile();renderProfileExpiry();const code=document.getElementById("builder-code");if(code)code.setAttribute("aria-label",lang==="ru"?"Код связки":"Strategy code");window.scannyBuilder?.refreshLanguage?.();}
 
   // --- ИСПРАВЛЕНИЕ: Мгновенный словарь переводов ---
   const translations = {
@@ -2080,7 +2082,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 <link rel="stylesheet" href="./builder-ui.css?v=4">
 <script src="./builder-editor.js"></script>
 <script src="./builder-editor-v30.js?v=8"></script>
-<script src="./builder-ui.js?v=4"></script>
+<script src="./builder-ui.js?v=5"></script>
 </body>
 </html>
 
