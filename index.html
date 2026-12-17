@@ -1175,7 +1175,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const data=await response.json();if(!Array.isArray(data.top)||!data.categories)throw new Error('Invalid market data');
       if(sequence!==marketCatalogSequence[ex])return;
       marketCache[ex]=data;if(request===marketRequest)renderMarket();loadMarketPrices(ex);
-    } catch(errorValue) {if(sequence===marketCatalogSequence[ex]&&request===marketRequest){error.textContent=marketMessage('catalogError');status.textContent='';}}
+    } catch(errorValue) {
+      if(sequence===marketCatalogSequence[ex]&&request===marketRequest){
+        // Existing rows may outlive their quotes while the catalog is offline.
+        // Re-render to hide stale values, then refresh prices independently.
+        if(marketCache[ex]){renderMarket();loadMarketPrices(ex);}
+        error.textContent=marketMessage('catalogError');status.textContent='';
+      }
+    }
   }
   async function loadMarketPrices(ex){
     const sequence=marketPriceSequence[ex]=(marketPriceSequence[ex]||0)+1;
