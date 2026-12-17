@@ -1884,6 +1884,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     };image.src='./orca-avatars.png';
   }
   let scannerStatus=null;
+  let scannerStatusRequest=0;
   const homeMarketRequests=new Set();
   const homeMarketRetryAfter={};
   function homeMarketCount(exchange,setting){
@@ -1917,8 +1918,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
   async function fetchScannerStatus(){
     const base=window.location.hostname.includes('github.io')?'https://157.228.127.251.nip.io':'';
-    try{const response=await fetch(base+'/api/scanner-status',{headers:{'X-Telegram-Init-Data':tg?.initData||''}});if(!response.ok)throw new Error('Status unavailable');scannerStatus=await response.json();}
-    catch(_){scannerStatus=null;}
+    const request=++scannerStatusRequest,controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    try{const response=await fetch(base+'/api/scanner-status',{headers:{'X-Telegram-Init-Data':tg?.initData||''},signal:controller.signal});if(!response.ok)throw new Error('Status unavailable');const data=await response.json();if(request!==scannerStatusRequest)return;scannerStatus=data;}
+    catch(_){if(request!==scannerStatusRequest)return;scannerStatus=null;}
+    finally{clearTimeout(timeout);}
     updateHomeProfile();
     void loadHomeMarketCounts();
   }
