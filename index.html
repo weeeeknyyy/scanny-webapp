@@ -1451,17 +1451,21 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const error=document.getElementById('common-error'),button=document.getElementById('common-save-btn');error.textContent='';
     if(!commonTfs.size){error.textContent='Выберите хотя бы один таймфрейм.';return false;}
     if((dirtyModules.size||comboDirty||window.comboV3?.dirty()) && !window.confirm('Индивидуальные изменения таймфреймов будут заменены общим выбором. Продолжить?'))return false;
-    const chosen=Array.from(commonTfs);button.disabled=true;
+    const chosen=Array.from(commonTfs),before=Object.fromEntries(Object.keys(moduleControls).map(mod=>[mod,Array.from(moduleTfs[mod])]));
+    const oldCombo=Array.from(comboTfs),oldV30=window.comboV3?.snapshotTimeframes?.();button.disabled=true;
     try{
       await postSettings('/api/settings/timeframes',{timeframes:chosen});
-      for(const mod of Object.keys(moduleControls)){moduleTfs[mod]=new Set(chosen);updateModuleTfPills(mod);}
-      comboTfs=new Set(chosen);savedCombo.timeframes=[...chosen];renderComboTfs();
-      window.comboV3?.applyCommon(chosen);
+      for(const mod of Object.keys(moduleControls))if(JSON.stringify(Array.from(moduleTfs[mod]))===JSON.stringify(before[mod]))moduleTfs[mod]=new Set(chosen);
+      if(JSON.stringify(Array.from(comboTfs))===JSON.stringify(oldCombo))comboTfs=new Set(chosen);savedCombo.timeframes=[...chosen];renderComboTfs();
+      window.comboV3?.applyCommon(chosen,oldV30);
       for(const mod of Object.keys(moduleControls)){
         if(savedModuleDrafts[mod])savedModuleDrafts[mod].timeframes=[...chosen];
         if(savedModuleDrafts[mod] && JSON.stringify(moduleDraft(mod))===JSON.stringify(savedModuleDrafts[mod]))dirtyModules.delete(mod);
+        else if(savedModuleDrafts[mod])dirtyModules.add(mod);
+        updateModuleTfPills(mod);
       }
-      commonDirty=false;markSaved(button);return true;
+      comboDirty=JSON.stringify(comboDraft())!==JSON.stringify(savedCombo);
+      commonDirty=JSON.stringify(Array.from(commonTfs))!==JSON.stringify(chosen);markSaved(button);return true;
     }catch(err){error.textContent='Не удалось применить. Попробуйте ещё раз.';button.disabled=false;return false;}
   }
   async function saveMarkets(){
@@ -2089,7 +2093,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }).catch(err => { console.error("Ошибка загрузки:", err); selectExchange(activeExchange); alert(!tg?.initData ? 'Откройте приложение кнопкой «📱 Приложение» рядом с полем ввода в чате с ботом. Старая кнопка на клавиатуре не поддерживает вход.' : 'Не удалось загрузить настройки. Закройте и откройте приложение ещё раз.'); });
   });
 </script>
-<script src="./combo-v30.js?v=2"></script>
+<script src="./combo-v30.js?v=3"></script>
 <link rel="stylesheet" href="./builder-ui.css?v=4">
 <script src="./builder-editor.js"></script>
 <script src="./builder-editor-v30.js?v=9"></script>

@@ -180,7 +180,8 @@
     }catch(_){saving=false;button.disabled=false;error.textContent=tr('Не удалось сохранить. Попробуйте ещё раз.','Could not save. Try again.');return false;}
   }
   window.comboV3={dirty:()=>dirty,save,closeSheet:closeComboSheet,discard:()=>{if(saved){draft=clone(saved);dirty=false;render();}},render,
-    applyCommon:frames=>{if(draft&&saved){for(const [key,config] of Object.entries(draft))config.timeframes=frames.filter(tf=>allowed(key).includes(tf));for(const [key,config] of Object.entries(saved))config.timeframes=frames.filter(tf=>allowed(key).includes(tf));changed();render();}}};
+    snapshotTimeframes:()=>draft?Object.fromEntries(Object.entries(draft).map(([key,config])=>[key,[...config.timeframes]])):null,
+    applyCommon:(frames,before)=>{if(draft&&saved){for(const [key,config] of Object.entries(draft)){if(!before||JSON.stringify(config.timeframes)===JSON.stringify(before[key]))config.timeframes=frames.filter(tf=>allowed(key).includes(tf));}for(const [key,config] of Object.entries(saved))config.timeframes=frames.filter(tf=>allowed(key).includes(tf));changed();render();}}};
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.querySelector('.combo-v3-card details[open]')){event.preventDefault();closeComboSheet();}});
   window.addEventListener('DOMContentLoaded',()=>{el('combo-v3-save').addEventListener('click',()=>save());el('combo-v3-retry').addEventListener('click',load);load();});
 })();
