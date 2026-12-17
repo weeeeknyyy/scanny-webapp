@@ -78,6 +78,8 @@
     function render(){
       main.replaceChildren();footer.replaceChildren();heading(main,'Название');const input=document.createElement('input');input.value=draft.name;input.maxLength=64;input.addEventListener('input',()=>draft.name=input.value);main.append(input);
       choose(main,'Биржи',exchanges.map(x=>[x,x.toUpperCase()]),draft.scope.exchanges,x=>{toggle(draft.scope.exchanges,x);render()},true);
+      pick(main,'Набор монет',draft.scope,'pool',[['whitelist','Все доступные'],['top30','Топ-30'],['volatile_alts','Волатильные альткоины']]);
+      const poolNote=document.createElement('p');poolNote.textContent='Учитываются только монеты и биржи, выбранные в «Рынках». Для волатильных альткоинов нужны данные изменения цены за 24 часа.';main.append(poolNote);
       choose(main,'Таймфреймы',frames.map(x=>[x,x.toUpperCase()]),draft.timeframes,x=>{toggle(draft.timeframes,x);render()},true);
       pick(main,'Направление',draft.scope,'direction',[['both','Оба'],['long','Long'],['short','Short']]);
       pick(main,'Логика',draft,'mode',[['simultaneous','Одновременно'],['sequence','Последовательность']]);
