@@ -1729,7 +1729,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const query=tf==='All'?'':'?timeframe='+encodeURIComponent(tf);
     const response=await fetch(base+'/api/feed'+query,{headers:{'X-Telegram-Init-Data':tg?.initData||''}});
     if(!response.ok)throw new Error('Feed unavailable');
-    const data=await response.json();if(!Array.isArray(data.signals))throw new Error('Invalid feed');return data.signals;
+    const data=await response.json();if(!Array.isArray(data.signals))throw new Error('Invalid feed');
+    data.signals.builderUnavailable=Array.isArray(data.builder_unavailable_exchanges)?data.builder_unavailable_exchanges.filter(ex=>supportedExchanges.includes(ex)):[];
+    return data.signals;
   }
   let homeSignals=[];
   async function fetchHomeEvents(){
@@ -1747,7 +1749,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       if(requestedTf!==activeFeedTf){setTimeout(()=>fetchSignalsManual(false),0);return;}
       feedSignals=data;updateFeedUnread([...homeSignals,...data],false);
       if(requestedTf==='All'){homeSignals=data;renderHomeEvents(homeSignals);}
-      status.textContent=(currentLanguage()==='ru'?'● Live · Обновлено: ':'● Live · Updated: ')+new Date().toLocaleTimeString();
+      const missing=data.builderUnavailable||[];
+      status.textContent=missing.length?(currentLanguage()==='ru'?'Некоторые события конструктора временно недоступны: ':'Some builder events are temporarily unavailable: ')+missing.map(ex=>exchangeNames[ex]).join(', ')+(currentLanguage()==='ru'?'. Нажмите ↻ для повтора.':'. Tap ↻ to retry.'):(currentLanguage()==='ru'?'● Live · Обновлено: ':'● Live · Updated: ')+new Date().toLocaleTimeString();
     }catch(_){
       // The failed request may belong to a timeframe that is no longer
       // selected. Fetch the current selection after releasing the lock.
