@@ -1714,6 +1714,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     activeFeedTf=tf;
     document.querySelectorAll('.feed-tf-btn').forEach(b=>b.classList.toggle('is-active',tf==='All'?b.hasAttribute('data-i18n'):b.textContent.trim().toLowerCase()===tf.toLowerCase()));
     fetchSignalsManual(false);
+    renderFeed();
   }
   function fetchSignalsAuto(){
     fetchSignalsManual(false);
@@ -1744,7 +1745,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     try{
       const data=await getSignalData(requestedTf);
       if(requestedTf!==activeFeedTf){setTimeout(()=>fetchSignalsManual(false),0);return;}
-      feedSignals=data;renderFeed();updateFeedUnread(data,!document.getElementById('tab-feed').classList.contains('hidden'));
+      feedSignals=data;updateFeedUnread(data,!document.getElementById('tab-feed').classList.contains('hidden'));
       if(requestedTf==='All'){homeSignals=data;renderHomeEvents(homeSignals);}
       status.textContent=(currentLanguage()==='ru'?'● Live · Обновлено: ':'● Live · Updated: ')+new Date().toLocaleTimeString();
     }catch(_){
@@ -1753,7 +1754,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       if(requestedTf!==activeFeedTf){setTimeout(()=>fetchSignalsManual(false),0);return;}
       status.textContent=currentLanguage()==='ru'?'Не удалось обновить события. Нажмите ↻, чтобы повторить.':'Could not refresh events. Tap ↻ to retry.';
     }
-    finally{feedLoading=false;button.disabled=false;button.textContent='↻';}
+    finally{feedLoading=false;button.disabled=false;button.textContent='↻';if(requestedTf===activeFeedTf)renderFeed();}
   }
   // Observe the gesture without blocking native scrolling or Telegram gestures.
   (()=>{
@@ -1813,7 +1814,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       &&(activeFeedType==='all'||feedType(sig.signal_type)===activeFeedType)))
       .filter(group=>!q||group.items.some(sig=>String(sig.symbol||'').toLowerCase().includes(q)||String(sig.group_symbol||'').toLowerCase().includes(q)));
     root.replaceChildren();
-    if(!groups.length){const empty=document.createElement('div');empty.className='event-empty';empty.append(document.createTextNode(currentLanguage()==='ru'?'Событий по текущим настройкам пока нет.':'No events match the current settings yet.'));const btn=document.createElement('button');btn.type='button';btn.textContent=currentLanguage()==='ru'?'Проверить фильтры →':'Check filters →';btn.onclick=()=>switchTab('screeners');empty.appendChild(btn);root.appendChild(empty);return;}
+    if(!groups.length){const empty=document.createElement('div');empty.className='event-empty';if(feedLoading){empty.textContent=currentLanguage()==='ru'?'Загружаем события…':'Loading events…';root.appendChild(empty);return;}empty.append(document.createTextNode(currentLanguage()==='ru'?'Событий по текущим настройкам пока нет.':'No events match the current settings yet.'));const btn=document.createElement('button');btn.type='button';btn.textContent=currentLanguage()==='ru'?'Проверить фильтры →':'Check filters →';btn.onclick=()=>switchTab('screeners');empty.appendChild(btn);root.appendChild(empty);return;}
     for(const group of groups){
       const block=document.createElement('details');block.className='event-row';const summary=document.createElement('summary');
       const head=document.createElement('div');head.className='event-row-head';const symbol=document.createElement('span');symbol.className='event-symbol';symbol.textContent=eventSymbol(group.symbol);const meta=document.createElement('span');meta.className='event-head-meta';const directions=[...new Set(group.items.map(item=>item.direction).filter(value=>value==='long'||value==='short'))];if(directions.length){const badge=document.createElement('span');badge.className='event-direction'+(directions.length===1?' '+directions[0]:'');badge.textContent=directions.map(value=>value==='long'?'LONG ↗':'SHORT ↘').join(' / ');meta.appendChild(badge)}const time=document.createElement('time');time.className='event-time';time.textContent=eventTime(group.event_ms);meta.appendChild(time);head.append(symbol,meta);
