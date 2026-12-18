@@ -1421,6 +1421,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let pendingSettingsWrites=0,commonApplying=false;
   function settingsBusyMessage(){return currentLanguage()==='ru'?'Дождитесь завершения сохранения и повторите.':'Wait for the current save to finish and try again.';}
   async function postSettings(path,payload){
+    // Never write defaults over the user's saved settings before /api/me loads.
+    if(!settingsReady)throw new Error('SETTINGS_NOT_LOADED');
     if(commonApplying&&path!=='/api/settings/timeframes')throw new Error('COMMON_SAVE_IN_PROGRESS');
     pendingSettingsWrites++;
     try{
